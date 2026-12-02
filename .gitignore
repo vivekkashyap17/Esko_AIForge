@@ -221,3 +221,9 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# ---- RevBrief AI ----
+backend/data/
+node_modules/
+frontend/dist/
+.vite/
