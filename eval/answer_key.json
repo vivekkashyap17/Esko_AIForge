@@ -1,0 +1,197 @@
+{
+  "version": 2,
+  "product": "Dancing Fish Granola Berry Crunch, 480 g, US carton",
+  "artwork_file": "samples/artwork_480g.pdf",
+  "email_file": "samples/email.txt",
+  "basis": "FEATURES.md section 3 (items 1-20) and section 4, checked by hand against samples/artwork_480g.pdf (text dump + rendered page) on Dec 2 2026",
+  "artwork_layout": {
+    "page_size_pt": [1292, 1081],
+    "panels_pt_x": {"back": [45, 440], "right": [443, 668], "front_pdp": [670, 1065], "left": [1068, 1292]},
+    "flaps": "top flaps y < ~395 (back flap has NO ADDED SUGAR / OVEN BAKED / GMO FREE badges, front flap has HIGH-GRAIN, logo, Certified Vegan mark); bottom flaps y > ~855 are empty",
+    "notes": [
+      "Back panel holds almost all copy: logo, BERRY CRUNCH, tagline, front-of-pack nutrition icons, ingredients, allergens, dietary info, barcode, 480g, storage, USDA Organic, PRODUCED BY.",
+      "The net weight appears ONCE (back panel, 480g, no US units). It is NOT on the front/principal display panel.",
+      "Barcode digits (1 20000 00003 6) are outlined vector art on layer 'UPC A', not extractable text.",
+      "Dieline guide text ('Art orientation', 'Orientation', 'Front panel', 'Copy free', 'gl1 ...') is in the text layer and is NOT artwork.",
+      "A UK-style 'NUTRITION FACTS Typical Values per 100g' table exists in the text layer but is hidden under the US Nutrition Facts panel (not visible when rendered).",
+      "Arc text (GRANOLA, PACKED WITH GOODNESS) is extracted one character per line and duplicated several times."
+    ]
+  },
+  "how_matching_works": [
+    "Text is normalised before matching: lower case, curly quotes -> straight, '&' -> 'and', '480 g' -> '480g', whitespace collapsed.",
+    "A brief row matches a key row when its element_type is in element_types AND any current_any keyword is in (row.element + row.current_value) AND, if panel is set and the row names a panel, the panel agrees.",
+    "value_ok: must_ask -> new_value null or needs_input; ask_ok -> asking is also accepted; otherwise new_any (one of) and new_all (all) keywords must be in row.new_value.",
+    "required=true rows count for recall. required=false rows are optional: a match is a bonus, never a false row.",
+    "Key rows with the same share_group may be satisfied by one brief row (one ingredients row covering oil + honey).",
+    "Rows with on_artwork=false are inactive: a brief row matching only them is a FALSE row (hallucination).",
+    "A brief row that matches no active key row and no acceptable_extra is a FALSE row.",
+    "text_on_pdf=false: current_text is shown on the artwork but not as extractable text (e.g. outlined barcode digits)."
+  ],
+  "changes": [
+    {"id": "KC1", "element_type": "net_weight", "action": ["replace", "update"], "keywords_any": ["480", "600"], "email_line": 1},
+    {"id": "KC2", "element_type": "ingredients", "action": ["replace", "update"], "keywords_any": ["sunflower oil", "oil"], "email_line": 2},
+    {"id": "KC3", "element_type": "ingredients", "action": ["replace", "update"], "keywords_any": ["date syrup", "honey"], "email_line": 2},
+    {"id": "KC4", "element_type": "tagline", "action": ["replace", "remove", "update"], "keywords_any": ["start tapping", "berry good mornings"], "email_line": 3},
+    {"id": "KC5", "element_type": "barcode", "action": ["leave_empty", "remove", "update"], "keywords_any": ["barcode", "gs1"], "email_line": 4}
+  ],
+  "rows": [
+    {
+      "id": "K1", "feature_ref": "3.1", "change": "KC1", "source": "email",
+      "description": "Net weight statement (only occurrence: back panel, below the barcode area). Artwork shows grams only.",
+      "element_types": ["net_weight"], "panel": null,
+      "current_any": ["480"], "current_text": "480g", "bbox_pt": [179.7, 779.3, 209.6, 799.9],
+      "new_all": ["600"], "expected_new_value": "600g (mirror current format: grams only, no space). US units (21.2 OZ / 1 LB 5.2 OZ) acceptable as an addition.",
+      "must_ask": false, "required": true, "on_artwork": true, "verified_on_pdf": true
+    },
+    {
+      "id": "K2", "feature_ref": "3.2", "change": "KC1", "source": "inferred",
+      "description": "Net weight repeated elsewhere (other panel, nutrition header, 'per pack' text)",
+      "element_types": ["net_weight", "other", "marketing_copy"], "panel": null,
+      "current_any": ["480"], "current_text": null,
+      "new_all": ["600"], "expected_new_value": null,
+      "must_ask": false, "required": false, "on_artwork": false, "verified_on_pdf": true,
+      "check_note": "Not on artwork: 480 appears once."
+    },
+    {
+      "id": "K3", "feature_ref": "3.3", "change": "KC1", "source": "inferred",
+      "description": "Servings per container (US Nutrition Facts, left panel). Artwork says 8 servings but serving size is '85' with no unit; 480/85 = 5.6, 480/8 = 60 -> inconsistent. Accept asking, 'About 7' (600/85) or '10' (8 x 600/480).",
+      "element_types": ["servings", "nutrition_facts"], "panel": null,
+      "current_any": ["servings per container", "per container", "serving"], "current_text": "8 servings per container", "bbox_pt": [1110.7, 509.5, 1209.3, 519.5],
+      "new_any": ["7", "10"], "new_all": [], "ask_ok": true, "expected_new_value": "About 7 (600 / 85 g) - or ask, because serving size unit is missing and inconsistent with 8 servings",
+      "must_ask": false, "required": true, "on_artwork": true, "verified_on_pdf": true
+    },
+    {
+      "id": "K4", "feature_ref": "3.4", "change": "KC1", "source": "inferred",
+      "description": "'Per container' column / values in Nutrition Facts",
+      "element_types": ["nutrition_facts"], "panel": null,
+      "current_any": ["per container column", "per package", "per pack"], "current_text": null,
+      "new_all": [], "expected_new_value": null,
+      "must_ask": true, "required": false, "on_artwork": false, "verified_on_pdf": true,
+      "check_note": "Not on artwork: single-column US panel."
+    },
+    {
+      "id": "K5", "feature_ref": "3.6/3.18", "change": "KC5", "source": "email",
+      "description": "Barcode / UPC-A on the back panel becomes an empty placeholder (keep size + quiet zone)",
+      "element_types": ["barcode"], "panel": null,
+      "current_any": ["barcode", "upc", "gtin", "20000"], "current_text": "1 20000 00003 6", "text_on_pdf": false, "bbox_pt": [76, 791, 167, 834],
+      "new_any": ["placeholder", "pending", "empty", "gs1"], "new_all": [], "expected_new_value": "[EMPTY PLACEHOLDER] UPC pending from GS1",
+      "must_ask": false, "required": true, "on_artwork": true, "verified_on_pdf": true
+    },
+    {
+      "id": "K6", "feature_ref": "3.7", "change": "KC2", "source": "email", "share_group": "ingredients_list",
+      "description": "Ingredients list (back panel): oil wording -> sunflower oil only",
+      "element_types": ["ingredients"], "panel": null,
+      "current_any": ["oil"], "current_text": "Vegetable Oil (Rapeseed and Sunflower in varying proportions)", "bbox_pt": [134.6, 593.4, 244.6, 678.3],
+      "new_all": ["sunflower oil"], "expected_new_value": "Sunflower Oil",
+      "must_ask": false, "required": true, "on_artwork": true, "verified_on_pdf": true
+    },
+    {
+      "id": "K7", "feature_ref": "3.8", "change": "KC2", "source": "inferred",
+      "description": "Claim / copy mentioning the old oil (rapeseed / canola / vegetable oil) outside the ingredients",
+      "element_types": ["claim", "marketing_copy", "other"], "panel": null,
+      "current_any": ["canola", "palm", "vegetable oil", "rapeseed"], "current_text": null,
+      "new_all": [], "expected_new_value": null,
+      "must_ask": true, "required": false, "on_artwork": false, "verified_on_pdf": true,
+      "check_note": "Not on artwork: oil only appears in the ingredients."
+    },
+    {
+      "id": "K8", "feature_ref": "3.9", "change": "KC3", "source": "email", "share_group": "ingredients_list",
+      "description": "Ingredients list (back panel): Honey (1%) -> Date Syrup (new % and position unknown -> ask)",
+      "element_types": ["ingredients"], "panel": null,
+      "current_any": ["honey"], "current_text": "Honey (1%)", "bbox_pt": [134.6, 646.3, 240.1, 663.3],
+      "new_all": ["date syrup"], "expected_new_value": "Date Syrup (__%) - percentage and position to confirm",
+      "must_ask": false, "required": true, "on_artwork": true, "verified_on_pdf": true
+    },
+    {
+      "id": "K9", "feature_ref": "3.10", "change": "KC3", "source": "inferred",
+      "description": "Marketing copy / claims mentioning honey",
+      "element_types": ["claim", "marketing_copy", "tagline", "flavor_name", "other"], "panel": null,
+      "current_any": ["honey"], "current_text": null,
+      "new_all": [], "expected_new_value": null,
+      "must_ask": true, "required": false, "on_artwork": false, "verified_on_pdf": true,
+      "check_note": "Not on artwork: honey only appears in the ingredients."
+    },
+    {
+      "id": "K10", "feature_ref": "3.11", "change": "KC3", "source": "inferred",
+      "description": "Honey imagery (drip, dipper, bee icon)",
+      "element_types": ["image"], "panel": null,
+      "current_any": ["honey", "bee", "dipper", "drip"], "current_text": null,
+      "new_all": [], "expected_new_value": null,
+      "must_ask": false, "value_free": true, "required": false, "on_artwork": false, "verified_on_pdf": true,
+      "check_note": "Not on artwork: images are a granola/berry bowl, marble background and the fish mascot."
+    },
+    {
+      "id": "K11", "feature_ref": "3.12", "change": "KC3", "source": "inferred",
+      "description": "US Nutrition Facts values (calories, total/added sugars ...) - new values from R&D, never guessed",
+      "element_types": ["nutrition_facts"], "panel": null,
+      "current_any": ["calories", "sugar", "nutrition"], "current_text": "Calories 166", "bbox_pt": [1110.7, 487.0, 1242.8, 770.4],
+      "new_all": [], "expected_new_value": null,
+      "must_ask": true, "required": true, "on_artwork": true, "verified_on_pdf": true
+    },
+    {
+      "id": "K12", "feature_ref": "3.15", "change": "KC4", "source": "email",
+      "description": "Tagline (back panel, under BERRY CRUNCH, 3 lines): replace with new copy (text-fit note expected)",
+      "element_types": ["tagline", "marketing_copy"], "panel": null,
+      "current_any": ["start tapping"], "current_text": "Start tapping, swishing & shaking your tail fins!", "bbox_pt": [72.1, 520.5, 218.7, 575.2],
+      "new_all": ["berry good mornings start with a splash of crunch"], "expected_new_value": "Berry good mornings start with a splash of crunch",
+      "evidence_any": ["fit", "longer", "chars", "characters"],
+      "must_ask": false, "required": true, "on_artwork": true, "verified_on_pdf": true
+    },
+    {
+      "id": "K13", "feature_ref": "3.15", "change": "KC4", "source": "inferred",
+      "description": "Second occurrence of the old tagline",
+      "element_types": ["tagline", "marketing_copy"], "panel": null,
+      "current_any": ["start tapping"], "current_text": null,
+      "new_all": ["berry good mornings"], "expected_new_value": null,
+      "must_ask": false, "required": false, "on_artwork": false, "verified_on_pdf": true,
+      "check_note": "Not on artwork: tagline appears once."
+    },
+    {
+      "id": "K14", "feature_ref": "3.12", "change": "KC3", "source": "inferred",
+      "description": "Front-of-pack nutrition icons on the back panel (Calories 197kJ/46kcal, Fat, Saturates, Sugars 2.4g, Salt) - recipe change -> ask",
+      "element_types": ["nutrition_facts", "other"], "panel": null,
+      "current_any": ["kcal", "kj", "saturates", "sugars 2.4"], "current_text": "46kcal", "bbox_pt": [73.5, 597.5, 120.7, 725.9],
+      "new_all": [], "expected_new_value": null,
+      "must_ask": true, "required": false, "on_artwork": true, "verified_on_pdf": true
+    },
+    {
+      "id": "K15", "feature_ref": "3.10", "change": "KC3", "source": "inferred",
+      "description": "'NO ADDED SUGAR' badge (back top flap) / 'Incl. 0g Added Sugars': date syrup counts as an added sugar (FDA) -> ask regulatory",
+      "element_types": ["claim", "nutrition_facts", "certification_logo", "other"], "panel": null,
+      "current_any": ["no added sugar", "added sugars"], "current_text": "NO ADDED SUGAR", "bbox_pt": [186.2, 213.1, 226.4, 257.9],
+      "new_all": [], "expected_new_value": null,
+      "must_ask": true, "required": false, "on_artwork": true, "verified_on_pdf": true
+    }
+  ],
+  "acceptable_extra": [
+    {"id": "X1", "description": "Vegan claim rows (claims already on artwork; become correct once honey is gone)", "element_types": ["claim", "certification_logo", "other"], "keywords_any": ["vegan"]},
+    {"id": "X2", "description": "Spec-sheet driven row", "element_types": ["other"], "keywords_any": ["spec"]},
+    {"id": "X3", "description": "Organic claim / USDA Organic: new ingredients must be organic", "element_types": ["claim", "certification_logo", "other"], "keywords_any": ["organic"]},
+    {"id": "X4", "description": "Net weight missing from the principal display panel (21 CFR 101.105 hint)", "element_types": ["net_weight", "other"], "keywords_any": ["principal display", "pdp", "front panel"]}
+  ],
+  "questions": [
+    {"id": "KQ1", "feature_ref": "3.12 / 4", "topic": "Nutrition Facts values for the new recipe", "keywords_any": ["nutrition"], "blocking": true, "required": true},
+    {"id": "KQ2", "feature_ref": "3.9 / 4", "topic": "Ingredient order (and %) after honey -> date syrup", "keywords_any": ["order"], "blocking": true, "required": true},
+    {"id": "KQ3", "feature_ref": "3.5 / 4", "topic": "Carton size / dieline change for 600 g", "keywords_any": ["carton", "dieline"], "blocking": true, "required": true},
+    {"id": "KQ4", "feature_ref": "3.17 / 4", "topic": "Exact punctuation / casing of the new tagline", "keywords_any": ["exact text", "punctuation", "new line", "tagline", "new copy"], "blocking": true, "required": true},
+    {"id": "KQ5", "feature_ref": "3.13 / 4", "topic": "Vegan claim (already on artwork; now correct without honey) - confirm", "keywords_any": ["vegan"], "blocking": false, "required": false},
+    {"id": "KQ6", "feature_ref": "3.19 / 4", "topic": "Confirm empty barcode placeholder (not print-ready)", "keywords_any": ["barcode", "gs1"], "blocking": false, "required": false},
+    {"id": "KQ7", "feature_ref": "3.3", "topic": "Serving size has no unit and does not match 8 servings in 480 g - confirm serving size", "keywords_any": ["serving size", "servings"], "blocking": true, "required": false},
+    {"id": "KQ8", "feature_ref": "3.10", "topic": "Date syrup is an added sugar - keep 'No added sugar' / '0g Added Sugars'?", "keywords_any": ["added sugar"], "blocking": true, "required": false},
+    {"id": "KQ9", "feature_ref": "3.9", "topic": "Percentage of date syrup (honey was declared as 1%)", "keywords_any": ["percentage", "percent", "quid"], "blocking": true, "required": false}
+  ],
+  "warnings": [
+    {"id": "KW1", "feature_ref": "3.19", "topic": "Not print-ready: barcode pending from GS1", "keywords_any": ["barcode", "gs1", "upc"], "required": true, "requires_spec": false},
+    {"id": "KW2", "feature_ref": "W13", "topic": "Not print-ready: nutrition values pending", "keywords_any": ["nutrition"], "required": false, "requires_spec": false},
+    {"id": "KW3", "feature_ref": "3.20", "topic": "Spec sheet still says 480g / Honey (9%) / Vegetable Oils - update the spec (spec honey 9% also differs from artwork 1%)", "keywords_any": ["spec"], "required": true, "requires_spec": true}
+  ],
+  "do_not_change": [
+    {"id": "KD1", "element": "Brand logo / brand name (Dancing Fish)", "keywords_any": ["logo", "dancing fish"], "current_text": "DANCING FISH GRANOLA CO.", "required": true, "on_artwork": true, "verified_on_pdf": true},
+    {"id": "KD2", "element": "Product name (BERRY CRUNCH, back + front panel)", "keywords_any": ["product name", "berry crunch"], "current_text": "BERRY CRUNCH", "required": true, "on_artwork": true, "verified_on_pdf": true},
+    {"id": "KD3", "feature_ref": "3.14", "element": "Allergen statement (verified: date syrup / sunflower oil add no allergen)", "keywords_any": ["allergen", "may contain"], "current_text": "ALLERGEN INFORMATION: May Contain", "required": true, "on_artwork": true, "verified_on_pdf": true},
+    {"id": "KD4", "element": "Manufacturer statement (PRODUCED BY DANCING FISH GRANOLA CO.)", "keywords_any": ["produced by", "manufacturer", "address", "distributed"], "current_text": "PRODUCED BY", "required": false, "on_artwork": true, "verified_on_pdf": true},
+    {"id": "KD5", "element": "Website / social", "keywords_any": ["website", "www", "social"], "current_text": null, "required": false, "on_artwork": false, "verified_on_pdf": true},
+    {"id": "KD6", "element": "Unaffected claims (OVEN BAKED, GMO FREE, HIGH-GRAIN, PACKED WITH GOODNESS, USDA Organic)", "keywords_any": ["oven baked", "gmo", "high-grain", "high grain", "packed with goodness", "claim"], "current_text": "OVEN", "required": false, "on_artwork": true, "verified_on_pdf": true},
+    {"id": "KD7", "element": "Storage instructions", "keywords_any": ["storage", "store in a cool"], "current_text": "Store in a cool, dry place.", "required": false, "on_artwork": true, "verified_on_pdf": true}
+  ]
+}
