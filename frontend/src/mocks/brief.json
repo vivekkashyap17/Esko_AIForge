@@ -1,0 +1,808 @@
+{
+  "job_id": "mock",
+  "product_name": "Dancing Fish Berry Crunch Granola",
+  "changes": [
+    {
+      "id": "C1",
+      "element_type": "net_weight",
+      "action": "replace",
+      "target_hint": "480 g",
+      "old_value": "480 g",
+      "new_value": "600 g",
+      "email_quote": "we are moving Berry Crunch from 480 g to 600 g from the next production run",
+      "email_line": 1
+    },
+    {
+      "id": "C2",
+      "element_type": "ingredients",
+      "action": "replace",
+      "target_hint": "oil",
+      "old_value": null,
+      "new_value": "sunflower oil",
+      "email_quote": "the oil is now sunflower oil only",
+      "email_line": 2
+    },
+    {
+      "id": "C3",
+      "element_type": "ingredients",
+      "action": "replace",
+      "target_hint": "honey",
+      "old_value": "honey",
+      "new_value": "date syrup",
+      "email_quote": "we are replacing the honey with date syrup",
+      "email_line": 2
+    },
+    {
+      "id": "C4",
+      "element_type": "tagline",
+      "action": "replace",
+      "target_hint": "Start tapping, swishing & shaking your tail fins!",
+      "old_value": "Start tapping, swishing & shaking your tail fins!",
+      "new_value": "Berry good mornings start with a splash of crunch",
+      "email_quote": "Please remove the line \"Start tapping, swishing & shaking your tail fins!\" as marketing is replacing it with new copy \"Berry good mornings start with a splash of crunch\"",
+      "email_line": 3
+    },
+    {
+      "id": "C5",
+      "element_type": "barcode",
+      "action": "leave_empty",
+      "target_hint": "barcode",
+      "old_value": null,
+      "new_value": null,
+      "email_quote": "The new barcode is coming from the GS1 team next week, so leave that empty for now",
+      "email_line": 4
+    }
+  ],
+  "rows": [
+    {
+      "id": "R1",
+      "element": "Net weight statement (front panel)",
+      "element_type": "net_weight",
+      "current_value": "NET WT 16.9 OZ (1 LB 0.9 OZ) 480g",
+      "new_value": "NET WT 21.2 OZ (1 LB 5.2 OZ) 600g",
+      "location_text": "Front panel, bottom-left",
+      "bboxes": [
+        {
+          "page": 0,
+          "x0": 220.0,
+          "y0": 740.0,
+          "x1": 440.0,
+          "y1": 756.0
+        }
+      ],
+      "reason": "Pack size changes from 480 g to 600 g",
+      "source_type": "email",
+      "source_ref": "Email line 1",
+      "evidence": [
+        {
+          "kind": "email",
+          "text": "we are moving Berry Crunch from 480 g to 600 g from the next production run",
+          "ref": "email line 1",
+          "bbox": null
+        },
+        {
+          "kind": "artwork",
+          "text": "NET WT 16.9 OZ (1 LB 0.9 OZ) 480g",
+          "ref": "B0_7",
+          "bbox": {
+            "page": 0,
+            "x0": 220.0,
+            "y0": 740.0,
+            "x1": 440.0,
+            "y1": 756.0
+          }
+        },
+        {
+          "kind": "rule",
+          "text": "600 g = 21.16 oz = 1 lb 5.2 oz; format mirrored from artwork",
+          "ref": "rule:net_weight_us_dual",
+          "bbox": null
+        }
+      ],
+      "confidence": 0.97,
+      "verified_on_artwork": true,
+      "needs_input": false,
+      "question_ids": [
+        "Q3"
+      ],
+      "status": "accepted",
+      "user_note": null,
+      "related_change_id": "C1"
+    },
+    {
+      "id": "R2",
+      "element": "Net weight statement (right side panel)",
+      "element_type": "net_weight",
+      "current_value": "NET WT 16.9 OZ (1 LB 0.9 OZ) 480g",
+      "new_value": "NET WT 21.2 OZ (1 LB 5.2 OZ) 600g",
+      "location_text": "Right side panel, top",
+      "bboxes": [
+        {
+          "page": 0,
+          "x0": 630.0,
+          "y0": 60.0,
+          "x1": 798.0,
+          "y1": 72.0
+        }
+      ],
+      "reason": "Same weight statement repeated on side panel",
+      "source_type": "inferred",
+      "source_ref": "Inferred from C1 (480 g → 600 g)",
+      "evidence": [
+        {
+          "kind": "artwork",
+          "text": "NET WT 16.9 OZ (1 LB 0.9 OZ) 480g",
+          "ref": "B0_13",
+          "bbox": {
+            "page": 0,
+            "x0": 630.0,
+            "y0": 60.0,
+            "x1": 798.0,
+            "y1": 72.0
+          }
+        },
+        {
+          "kind": "rule",
+          "text": "600 g = 21.16 oz = 1 lb 5.2 oz; format mirrored from artwork",
+          "ref": "rule:net_weight_us_dual",
+          "bbox": null
+        }
+      ],
+      "confidence": 0.93,
+      "verified_on_artwork": true,
+      "needs_input": false,
+      "question_ids": [
+        "Q3"
+      ],
+      "status": "pending",
+      "user_note": null,
+      "related_change_id": "C1"
+    },
+    {
+      "id": "R3",
+      "element": "Servings per container (Nutrition Facts)",
+      "element_type": "servings",
+      "current_value": "About 9 servings per container",
+      "new_value": "About 11 servings per container",
+      "location_text": "Left side panel, Nutrition Facts",
+      "bboxes": [
+        {
+          "page": 0,
+          "x0": 20.0,
+          "y0": 90.0,
+          "x1": 184.0,
+          "y1": 102.0
+        }
+      ],
+      "reason": "600 g ÷ 55 g serving = 10.9 → FDA rounding 'About 11'",
+      "source_type": "inferred",
+      "source_ref": "Inferred from C1 (480 g → 600 g)",
+      "evidence": [
+        {
+          "kind": "artwork",
+          "text": "About 9 servings per container",
+          "ref": "B0_9",
+          "bbox": {
+            "page": 0,
+            "x0": 20.0,
+            "y0": 90.0,
+            "x1": 184.0,
+            "y1": 102.0
+          }
+        },
+        {
+          "kind": "artwork",
+          "text": "Serving size 2/3 cup (55g)",
+          "ref": "B0_10",
+          "bbox": {
+            "page": 0,
+            "x0": 20.0,
+            "y0": 104.0,
+            "x1": 184.0,
+            "y1": 116.0
+          }
+        },
+        {
+          "kind": "rule",
+          "text": "600 / 55 = 10.9 → About 11",
+          "ref": "rule:servings_fda_rounding",
+          "bbox": null
+        }
+      ],
+      "confidence": 0.9,
+      "verified_on_artwork": true,
+      "needs_input": false,
+      "question_ids": [],
+      "status": "pending",
+      "user_note": null,
+      "related_change_id": "C1"
+    },
+    {
+      "id": "R4",
+      "element": "Nutrition Facts values (calories, sugars)",
+      "element_type": "nutrition_facts",
+      "current_value": "Calories 230 · Total Sugars 9g · Incl. 7g Added Sugars",
+      "new_value": null,
+      "location_text": "Left side panel, Nutrition Facts",
+      "bboxes": [
+        {
+          "page": 0,
+          "x0": 20.0,
+          "y0": 130.0,
+          "x1": 184.0,
+          "y1": 148.0
+        },
+        {
+          "page": 0,
+          "x0": 20.0,
+          "y0": 160.0,
+          "x1": 184.0,
+          "y1": 172.0
+        }
+      ],
+      "reason": "Recipe change (honey → date syrup, oil) changes nutrient values; new values must come from R&D",
+      "source_type": "inferred",
+      "source_ref": "Inferred from C2, C3",
+      "evidence": [
+        {
+          "kind": "artwork",
+          "text": "Calories 230",
+          "ref": "B0_11",
+          "bbox": {
+            "page": 0,
+            "x0": 20.0,
+            "y0": 130.0,
+            "x1": 184.0,
+            "y1": 148.0
+          }
+        },
+        {
+          "kind": "artwork",
+          "text": "Total Sugars 9g  Incl. 7g Added Sugars",
+          "ref": "B0_12",
+          "bbox": {
+            "page": 0,
+            "x0": 20.0,
+            "y0": 160.0,
+            "x1": 184.0,
+            "y1": 172.0
+          }
+        }
+      ],
+      "confidence": 0.85,
+      "verified_on_artwork": true,
+      "needs_input": true,
+      "question_ids": [
+        "Q1"
+      ],
+      "status": "pending",
+      "user_note": null,
+      "related_change_id": "C3"
+    },
+    {
+      "id": "R5",
+      "element": "Ingredients – oil wording",
+      "element_type": "ingredients",
+      "current_value": "CANOLA AND/OR SUNFLOWER OIL",
+      "new_value": "SUNFLOWER OIL",
+      "location_text": "Back panel, ingredients list",
+      "bboxes": [
+        {
+          "page": 0,
+          "x0": 840.0,
+          "y0": 80.0,
+          "x1": 1200.0,
+          "y1": 124.0
+        }
+      ],
+      "reason": "Oil is now sunflower oil only",
+      "source_type": "email",
+      "source_ref": "Email line 2",
+      "evidence": [
+        {
+          "kind": "email",
+          "text": "the oil is now sunflower oil only",
+          "ref": "email line 2",
+          "bbox": null
+        },
+        {
+          "kind": "artwork",
+          "text": "INGREDIENTS: WHOLE GRAIN OATS, CANE SUGAR, CANOLA AND/OR SUNFLOWER OIL, HONEY, DRIED STRAWBERRIES, ALMONDS, RICE FLOUR, NATURAL FLAVOR, SALT.",
+          "ref": "B0_16",
+          "bbox": {
+            "page": 0,
+            "x0": 840.0,
+            "y0": 80.0,
+            "x1": 1200.0,
+            "y1": 124.0
+          }
+        }
+      ],
+      "confidence": 0.95,
+      "verified_on_artwork": true,
+      "needs_input": false,
+      "question_ids": [],
+      "status": "pending",
+      "user_note": null,
+      "related_change_id": "C2"
+    },
+    {
+      "id": "R6",
+      "element": "Ingredients – honey",
+      "element_type": "ingredients",
+      "current_value": "HONEY",
+      "new_value": "DATE SYRUP",
+      "location_text": "Back panel, ingredients list",
+      "bboxes": [
+        {
+          "page": 0,
+          "x0": 840.0,
+          "y0": 80.0,
+          "x1": 1200.0,
+          "y1": 124.0
+        }
+      ],
+      "reason": "Honey replaced with date syrup",
+      "source_type": "email",
+      "source_ref": "Email line 2",
+      "evidence": [
+        {
+          "kind": "email",
+          "text": "we are replacing the honey with date syrup",
+          "ref": "email line 2",
+          "bbox": null
+        },
+        {
+          "kind": "artwork",
+          "text": "INGREDIENTS: WHOLE GRAIN OATS, CANE SUGAR, CANOLA AND/OR SUNFLOWER OIL, HONEY, DRIED STRAWBERRIES, ALMONDS, RICE FLOUR, NATURAL FLAVOR, SALT.",
+          "ref": "B0_16",
+          "bbox": {
+            "page": 0,
+            "x0": 840.0,
+            "y0": 80.0,
+            "x1": 1200.0,
+            "y1": 124.0
+          }
+        }
+      ],
+      "confidence": 0.95,
+      "verified_on_artwork": true,
+      "needs_input": false,
+      "question_ids": [
+        "Q2"
+      ],
+      "status": "pending",
+      "user_note": null,
+      "related_change_id": "C3"
+    },
+    {
+      "id": "R7",
+      "element": "Honey claim (front panel)",
+      "element_type": "claim",
+      "current_value": "Sweetened with real honey",
+      "new_value": null,
+      "location_text": "Front panel, lower middle",
+      "bboxes": [
+        {
+          "page": 0,
+          "x0": 260.0,
+          "y0": 600.0,
+          "x1": 456.0,
+          "y1": 620.0
+        }
+      ],
+      "reason": "Claim is no longer true because C3 replaces honey with date syrup; new wording needed",
+      "source_type": "inferred",
+      "source_ref": "Inferred from C3 (honey → date syrup)",
+      "evidence": [
+        {
+          "kind": "artwork",
+          "text": "Sweetened with real honey",
+          "ref": "B0_5",
+          "bbox": {
+            "page": 0,
+            "x0": 260.0,
+            "y0": 600.0,
+            "x1": 456.0,
+            "y1": 620.0
+          }
+        }
+      ],
+      "confidence": 0.88,
+      "verified_on_artwork": true,
+      "needs_input": true,
+      "question_ids": [],
+      "status": "pending",
+      "user_note": null,
+      "related_change_id": "C3"
+    },
+    {
+      "id": "R8",
+      "element": "Marketing copy mentioning honey (back panel)",
+      "element_type": "marketing_copy",
+      "current_value": "Crunchy clusters baked with golden honey and a splash of berries.",
+      "new_value": null,
+      "location_text": "Back panel, upper middle",
+      "bboxes": [
+        {
+          "page": 0,
+          "x0": 840.0,
+          "y0": 200.0,
+          "x1": 1200.0,
+          "y1": 230.0
+        }
+      ],
+      "reason": "Copy mentions honey, which C3 removes from the recipe",
+      "source_type": "inferred",
+      "source_ref": "Inferred from C3 (honey → date syrup)",
+      "evidence": [
+        {
+          "kind": "artwork",
+          "text": "Crunchy clusters baked with golden honey and a splash of berries.",
+          "ref": "B0_18",
+          "bbox": {
+            "page": 0,
+            "x0": 840.0,
+            "y0": 200.0,
+            "x1": 1200.0,
+            "y1": 230.0
+          }
+        }
+      ],
+      "confidence": 0.82,
+      "verified_on_artwork": true,
+      "needs_input": true,
+      "question_ids": [],
+      "status": "pending",
+      "user_note": null,
+      "related_change_id": "C3"
+    },
+    {
+      "id": "R9",
+      "element": "Honey dipper illustration (front panel)",
+      "element_type": "image",
+      "current_value": "[image] honey dipper illustration",
+      "new_value": "[image] remove or replace with a date / date-syrup visual (designer to propose)",
+      "location_text": "Front panel, lower right",
+      "bboxes": [
+        {
+          "page": 0,
+          "x0": 470.0,
+          "y0": 560.0,
+          "x1": 590.0,
+          "y1": 640.0
+        }
+      ],
+      "reason": "Honey imagery would mislead after C3 removes honey",
+      "source_type": "inferred",
+      "source_ref": "Inferred from C3 (vision check)",
+      "evidence": [
+        {
+          "kind": "vision",
+          "text": "Honey dipper with drip detected",
+          "ref": "E17",
+          "bbox": {
+            "page": 0,
+            "x0": 470.0,
+            "y0": 560.0,
+            "x1": 590.0,
+            "y1": 640.0
+          }
+        }
+      ],
+      "confidence": 0.7,
+      "verified_on_artwork": true,
+      "needs_input": false,
+      "question_ids": [],
+      "status": "pending",
+      "user_note": null,
+      "related_change_id": "C3"
+    },
+    {
+      "id": "R10",
+      "element": "Tagline (front panel)",
+      "element_type": "tagline",
+      "current_value": "Start tapping, swishing & shaking your tail fins!",
+      "new_value": "Berry good mornings start with a splash of crunch",
+      "location_text": "Front panel, below product name",
+      "bboxes": [
+        {
+          "page": 0,
+          "x0": 230.0,
+          "y0": 240.0,
+          "x1": 586.0,
+          "y1": 262.0
+        }
+      ],
+      "reason": "Marketing replaces the tagline",
+      "source_type": "email",
+      "source_ref": "Email line 3",
+      "evidence": [
+        {
+          "kind": "email",
+          "text": "Please remove the line \"Start tapping, swishing & shaking your tail fins!\" as marketing is replacing it with new copy \"Berry good mornings start with a splash of crunch\"",
+          "ref": "email line 3",
+          "bbox": null
+        },
+        {
+          "kind": "artwork",
+          "text": "Start tapping, swishing & shaking your tail fins!",
+          "ref": "B0_4",
+          "bbox": {
+            "page": 0,
+            "x0": 230.0,
+            "y0": 240.0,
+            "x1": 586.0,
+            "y1": 262.0
+          }
+        },
+        {
+          "kind": "rule",
+          "text": "New line is 49 chars vs 49 chars (100% of old) at 13 pt",
+          "ref": "rule:text_fit",
+          "bbox": null
+        }
+      ],
+      "confidence": 0.96,
+      "verified_on_artwork": true,
+      "needs_input": false,
+      "question_ids": [
+        "Q4"
+      ],
+      "status": "pending",
+      "user_note": null,
+      "related_change_id": "C4"
+    },
+    {
+      "id": "R11",
+      "element": "Barcode / UPC (right side panel)",
+      "element_type": "barcode",
+      "current_value": "0 12345 67890 5",
+      "new_value": "[EMPTY PLACEHOLDER] UPC pending from GS1 – keep size and quiet zone",
+      "location_text": "Right side panel, bottom",
+      "bboxes": [
+        {
+          "page": 0,
+          "x0": 650.0,
+          "y0": 640.0,
+          "x1": 780.0,
+          "y1": 656.0
+        }
+      ],
+      "reason": "New pack size needs a new GTIN; email says leave empty for now",
+      "source_type": "email",
+      "source_ref": "Email line 4",
+      "evidence": [
+        {
+          "kind": "email",
+          "text": "The new barcode is coming from the GS1 team next week, so leave that empty for now",
+          "ref": "email line 4",
+          "bbox": null
+        },
+        {
+          "kind": "artwork",
+          "text": "0 12345 67890 5",
+          "ref": "B0_15",
+          "bbox": {
+            "page": 0,
+            "x0": 650.0,
+            "y0": 640.0,
+            "x1": 780.0,
+            "y1": 656.0
+          }
+        }
+      ],
+      "confidence": 0.95,
+      "verified_on_artwork": true,
+      "needs_input": false,
+      "question_ids": [],
+      "status": "accepted",
+      "user_note": null,
+      "related_change_id": "C5"
+    },
+    {
+      "id": "R12",
+      "element": "'Honey-kissed clusters' callout (top panel)",
+      "element_type": "marketing_copy",
+      "current_value": "Honey-kissed clusters",
+      "new_value": null,
+      "location_text": "Not found on artwork",
+      "bboxes": [],
+      "reason": "AI suggested this honey mention, but the text could not be found on the artwork",
+      "source_type": "inferred",
+      "source_ref": "Inferred from C3 (honey → date syrup)",
+      "evidence": [
+        {
+          "kind": "rule",
+          "text": "Best artwork match score 41 < 88",
+          "ref": "guard:not_found",
+          "bbox": null
+        }
+      ],
+      "confidence": 0.35,
+      "verified_on_artwork": false,
+      "needs_input": true,
+      "question_ids": [],
+      "status": "pending",
+      "user_note": null,
+      "related_change_id": "C3"
+    }
+  ],
+  "questions": [
+    {
+      "id": "Q1",
+      "kind": "missing_info",
+      "text": "Please provide the updated Nutrition Facts values for the new recipe (honey → date syrup, sunflower oil).",
+      "why": "Recipe changes change calories and sugars. We never guess nutrition numbers.",
+      "options": [
+        "Upload/enter values",
+        "Keep current values — R&D confirmed no change",
+        "Leave as TBD placeholder"
+      ],
+      "allow_free_text": true,
+      "blocking": true,
+      "related_row_ids": [
+        "R4"
+      ],
+      "answer": null
+    },
+    {
+      "id": "Q2",
+      "kind": "missing_info",
+      "text": "Does the ingredient order change after replacing honey with date syrup?",
+      "why": "Ingredients must be listed by weight; the new amount of date syrup may move it.",
+      "options": [
+        "Same position",
+        "Enter new order"
+      ],
+      "allow_free_text": true,
+      "blocking": true,
+      "related_row_ids": [
+        "R6"
+      ],
+      "answer": null
+    },
+    {
+      "id": "Q3",
+      "kind": "missing_info",
+      "text": "Will the carton size/dieline change for 600 g?",
+      "why": "25% more product usually needs a bigger carton, which moves every element.",
+      "options": [
+        "Same carton",
+        "New carton (dieline to follow)",
+        "Not sure yet"
+      ],
+      "allow_free_text": true,
+      "blocking": true,
+      "related_row_ids": [
+        "R1",
+        "R2"
+      ],
+      "answer": null
+    },
+    {
+      "id": "Q4",
+      "kind": "missing_info",
+      "text": "Exact text for the new line?",
+      "why": "The email gives the new copy without punctuation; the old line ends with '!'.",
+      "options": [
+        "Berry good mornings start with a splash of crunch",
+        "Berry good mornings start with a splash of crunch!",
+        "Berry good mornings start with a splash of crunch."
+      ],
+      "allow_free_text": true,
+      "blocking": true,
+      "related_row_ids": [
+        "R10"
+      ],
+      "answer": null
+    },
+    {
+      "id": "Q5",
+      "kind": "confirm_inference",
+      "text": "Product may now qualify as vegan. Add a vegan claim?",
+      "why": "Honey was the only animal-derived ingredient we found. Regulatory should confirm.",
+      "options": [
+        "No",
+        "Yes – add claim",
+        "Ask regulatory"
+      ],
+      "allow_free_text": true,
+      "blocking": false,
+      "related_row_ids": [],
+      "answer": null
+    }
+  ],
+  "do_not_change": [
+    {
+      "id": "D1",
+      "element": "Brand logo",
+      "current_value": "DANCING FISH",
+      "location_text": "Front panel, top",
+      "bbox": {
+        "page": 0,
+        "x0": 260.0,
+        "y0": 60.0,
+        "x1": 556.0,
+        "y1": 110.0
+      },
+      "reason": "Not affected by any requested change"
+    },
+    {
+      "id": "D2",
+      "element": "Product name",
+      "current_value": "Berry Crunch",
+      "location_text": "Front panel, top",
+      "bbox": {
+        "page": 0,
+        "x0": 250.0,
+        "y0": 130.0,
+        "x1": 566.0,
+        "y1": 180.0
+      },
+      "reason": "Not affected by any requested change"
+    },
+    {
+      "id": "D3",
+      "element": "Allergen statement",
+      "current_value": "CONTAINS: ALMONDS.",
+      "location_text": "Back panel, below ingredients",
+      "bbox": {
+        "page": 0,
+        "x0": 840.0,
+        "y0": 130.0,
+        "x1": 1000.0,
+        "y1": 142.0
+      },
+      "reason": "Verified: date syrup and sunflower oil add no new allergens"
+    },
+    {
+      "id": "D4",
+      "element": "Manufacturer address",
+      "current_value": "Distributed by Dancing Fish Foods, Portland, OR 97201",
+      "location_text": "Back panel, bottom",
+      "bbox": {
+        "page": 0,
+        "x0": 840.0,
+        "y0": 700.0,
+        "x1": 1100.0,
+        "y1": 712.0
+      },
+      "reason": "Not affected by any requested change"
+    },
+    {
+      "id": "D5",
+      "element": "Website / social",
+      "current_value": "www.dancingfish.example  @dancingfish",
+      "location_text": "Back panel, bottom",
+      "bbox": {
+        "page": 0,
+        "x0": 840.0,
+        "y0": 720.0,
+        "x1": 1100.0,
+        "y1": 732.0
+      },
+      "reason": "Not affected by any requested change"
+    },
+    {
+      "id": "D6",
+      "element": "Whole grain claim",
+      "current_value": "Whole grain oats",
+      "location_text": "Front panel, lower middle",
+      "bbox": {
+        "page": 0,
+        "x0": 260.0,
+        "y0": 630.0,
+        "x1": 456.0,
+        "y1": 650.0
+      },
+      "reason": "Oats unchanged by the recipe change"
+    }
+  ],
+  "warnings": [
+    "Do not send to print: barcode pending from GS1.",
+    "Do not send to print: Nutrition Facts values pending from R&D."
+  ],
+  "finalized": false,
+  "created_at": "2026-12-02T13:56:01.257516"
+}

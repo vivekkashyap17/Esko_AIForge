@@ -1,0 +1,36 @@
+@import '@fontsource-variable/inter';
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html, body, #root { height: 100%; }
+  body { @apply bg-slate-50 font-sans text-body text-slate-800 antialiased; }
+  h1 { @apply text-h1 text-slate-900; }
+  h2 { @apply text-h2 text-slate-900; }
+  :focus-visible { @apply outline-none ring-2 ring-brand/60 ring-offset-1; }
+}
+
+@layer components {
+  .btn-primary {
+    @apply inline-flex h-9 items-center justify-center gap-1.5 rounded-card bg-brand px-4 font-medium text-white shadow-sm transition-colors hover:bg-brand-dark disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-500 disabled:shadow-none;
+  }
+  .btn-secondary {
+    @apply inline-flex h-9 items-center justify-center gap-1.5 rounded-card border border-slate-300 bg-white px-4 font-medium text-slate-700 shadow-sm transition-colors hover:border-slate-400 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .card { @apply rounded-card border border-slate-200 bg-white shadow-sm; }
+}
+
+/* Selected pin on the artwork pulses (DESIGN.md §3: "pin pulses"). */
+.pin-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pinpulse 1.2s ease-out infinite;
+}
+@keyframes pinpulse {
+  from { transform: scale(1); opacity: 0.7; }
+  to { transform: scale(2.6); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pin-pulse, .animate-flash, .animate-slidein, .animate-spin { animation: none; }
+}

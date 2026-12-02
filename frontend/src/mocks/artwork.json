@@ -1,0 +1,639 @@
+{
+  "job_id": "mock",
+  "source_file": "artwork_480g.pdf",
+  "pages": [
+    {
+      "page": 0,
+      "width": 1224.0,
+      "height": 792.0,
+      "image_url": "/api/jobs/mock/pages/0.png",
+      "image_width": 2550,
+      "image_height": 1650
+    }
+  ],
+  "blocks": [
+    {
+      "id": "B0_1",
+      "text": "DANCING FISH",
+      "bbox": {
+        "page": 0,
+        "x0": 260.0,
+        "y0": 60.0,
+        "x1": 556.0,
+        "y1": 110.0
+      },
+      "font": "Helvetica",
+      "size": 40.0,
+      "color": "#000000",
+      "panel": "front"
+    },
+    {
+      "id": "B0_2",
+      "text": "Berry Crunch",
+      "bbox": {
+        "page": 0,
+        "x0": 250.0,
+        "y0": 130.0,
+        "x1": 566.0,
+        "y1": 180.0
+      },
+      "font": "Helvetica",
+      "size": 36.0,
+      "color": "#000000",
+      "panel": "front"
+    },
+    {
+      "id": "B0_3",
+      "text": "GRANOLA",
+      "bbox": {
+        "page": 0,
+        "x0": 330.0,
+        "y0": 185.0,
+        "x1": 486.0,
+        "y1": 215.0
+      },
+      "font": "Helvetica",
+      "size": 22.0,
+      "color": "#000000",
+      "panel": "front"
+    },
+    {
+      "id": "B0_4",
+      "text": "Start tapping, swishing & shaking your tail fins!",
+      "bbox": {
+        "page": 0,
+        "x0": 230.0,
+        "y0": 240.0,
+        "x1": 586.0,
+        "y1": 262.0
+      },
+      "font": "Helvetica",
+      "size": 13.0,
+      "color": "#000000",
+      "panel": "front"
+    },
+    {
+      "id": "B0_5",
+      "text": "Sweetened with real honey",
+      "bbox": {
+        "page": 0,
+        "x0": 260.0,
+        "y0": 600.0,
+        "x1": 456.0,
+        "y1": 620.0
+      },
+      "font": "Helvetica",
+      "size": 12.0,
+      "color": "#000000",
+      "panel": "front"
+    },
+    {
+      "id": "B0_6",
+      "text": "Whole grain oats",
+      "bbox": {
+        "page": 0,
+        "x0": 260.0,
+        "y0": 630.0,
+        "x1": 456.0,
+        "y1": 650.0
+      },
+      "font": "Helvetica",
+      "size": 12.0,
+      "color": "#000000",
+      "panel": "front"
+    },
+    {
+      "id": "B0_7",
+      "text": "NET WT 16.9 OZ (1 LB 0.9 OZ) 480g",
+      "bbox": {
+        "page": 0,
+        "x0": 220.0,
+        "y0": 740.0,
+        "x1": 440.0,
+        "y1": 756.0
+      },
+      "font": "Helvetica",
+      "size": 10.0,
+      "color": "#000000",
+      "panel": "front"
+    },
+    {
+      "id": "B0_8",
+      "text": "Nutrition Facts",
+      "bbox": {
+        "page": 0,
+        "x0": 20.0,
+        "y0": 60.0,
+        "x1": 184.0,
+        "y1": 84.0
+      },
+      "font": "Helvetica",
+      "size": 18.0,
+      "color": "#000000",
+      "panel": "side_left"
+    },
+    {
+      "id": "B0_9",
+      "text": "About 9 servings per container",
+      "bbox": {
+        "page": 0,
+        "x0": 20.0,
+        "y0": 90.0,
+        "x1": 184.0,
+        "y1": 102.0
+      },
+      "font": "Helvetica",
+      "size": 8.0,
+      "color": "#000000",
+      "panel": "side_left"
+    },
+    {
+      "id": "B0_10",
+      "text": "Serving size 2/3 cup (55g)",
+      "bbox": {
+        "page": 0,
+        "x0": 20.0,
+        "y0": 104.0,
+        "x1": 184.0,
+        "y1": 116.0
+      },
+      "font": "Helvetica",
+      "size": 8.0,
+      "color": "#000000",
+      "panel": "side_left"
+    },
+    {
+      "id": "B0_11",
+      "text": "Calories 230",
+      "bbox": {
+        "page": 0,
+        "x0": 20.0,
+        "y0": 130.0,
+        "x1": 184.0,
+        "y1": 148.0
+      },
+      "font": "Helvetica",
+      "size": 14.0,
+      "color": "#000000",
+      "panel": "side_left"
+    },
+    {
+      "id": "B0_12",
+      "text": "Total Sugars 9g  Incl. 7g Added Sugars",
+      "bbox": {
+        "page": 0,
+        "x0": 20.0,
+        "y0": 160.0,
+        "x1": 184.0,
+        "y1": 172.0
+      },
+      "font": "Helvetica",
+      "size": 7.5,
+      "color": "#000000",
+      "panel": "side_left"
+    },
+    {
+      "id": "B0_13",
+      "text": "NET WT 16.9 OZ (1 LB 0.9 OZ) 480g",
+      "bbox": {
+        "page": 0,
+        "x0": 630.0,
+        "y0": 60.0,
+        "x1": 798.0,
+        "y1": 72.0
+      },
+      "font": "Helvetica",
+      "size": 8.0,
+      "color": "#000000",
+      "panel": "side_right"
+    },
+    {
+      "id": "B0_14",
+      "text": "Store in a cool, dry place. Reseal after opening.",
+      "bbox": {
+        "page": 0,
+        "x0": 630.0,
+        "y0": 90.0,
+        "x1": 798.0,
+        "y1": 112.0
+      },
+      "font": "Helvetica",
+      "size": 7.0,
+      "color": "#000000",
+      "panel": "side_right"
+    },
+    {
+      "id": "B0_15",
+      "text": "0 12345 67890 5",
+      "bbox": {
+        "page": 0,
+        "x0": 650.0,
+        "y0": 640.0,
+        "x1": 780.0,
+        "y1": 656.0
+      },
+      "font": "Helvetica",
+      "size": 9.0,
+      "color": "#000000",
+      "panel": "side_right"
+    },
+    {
+      "id": "B0_16",
+      "text": "INGREDIENTS: WHOLE GRAIN OATS, CANE SUGAR, CANOLA AND/OR SUNFLOWER OIL, HONEY, DRIED STRAWBERRIES, ALMONDS, RICE FLOUR, NATURAL FLAVOR, SALT.",
+      "bbox": {
+        "page": 0,
+        "x0": 840.0,
+        "y0": 80.0,
+        "x1": 1200.0,
+        "y1": 124.0
+      },
+      "font": "Helvetica",
+      "size": 8.0,
+      "color": "#000000",
+      "panel": "back"
+    },
+    {
+      "id": "B0_17",
+      "text": "CONTAINS: ALMONDS.",
+      "bbox": {
+        "page": 0,
+        "x0": 840.0,
+        "y0": 130.0,
+        "x1": 1000.0,
+        "y1": 142.0
+      },
+      "font": "Helvetica",
+      "size": 8.0,
+      "color": "#000000",
+      "panel": "back"
+    },
+    {
+      "id": "B0_18",
+      "text": "Crunchy clusters baked with golden honey and a splash of berries.",
+      "bbox": {
+        "page": 0,
+        "x0": 840.0,
+        "y0": 200.0,
+        "x1": 1200.0,
+        "y1": 230.0
+      },
+      "font": "Helvetica",
+      "size": 11.0,
+      "color": "#000000",
+      "panel": "back"
+    },
+    {
+      "id": "B0_19",
+      "text": "Distributed by Dancing Fish Foods, Portland, OR 97201",
+      "bbox": {
+        "page": 0,
+        "x0": 840.0,
+        "y0": 700.0,
+        "x1": 1100.0,
+        "y1": 712.0
+      },
+      "font": "Helvetica",
+      "size": 7.0,
+      "color": "#000000",
+      "panel": "back"
+    },
+    {
+      "id": "B0_20",
+      "text": "www.dancingfish.example  @dancingfish",
+      "bbox": {
+        "page": 0,
+        "x0": 840.0,
+        "y0": 720.0,
+        "x1": 1100.0,
+        "y1": 732.0
+      },
+      "font": "Helvetica",
+      "size": 7.0,
+      "color": "#000000",
+      "panel": "back"
+    }
+  ],
+  "elements": [
+    {
+      "id": "E1",
+      "element_type": "brand_logo",
+      "label": "Brand logo – front panel",
+      "text": "DANCING FISH",
+      "block_ids": [
+        "B0_1"
+      ],
+      "bbox": {
+        "page": 0,
+        "x0": 260.0,
+        "y0": 60.0,
+        "x1": 556.0,
+        "y1": 110.0
+      },
+      "panel": "front"
+    },
+    {
+      "id": "E2",
+      "element_type": "product_name",
+      "label": "Product name – front panel",
+      "text": "Berry Crunch GRANOLA",
+      "block_ids": [
+        "B0_2",
+        "B0_3"
+      ],
+      "bbox": {
+        "page": 0,
+        "x0": 250.0,
+        "y0": 130.0,
+        "x1": 566.0,
+        "y1": 215.0
+      },
+      "panel": "front"
+    },
+    {
+      "id": "E3",
+      "element_type": "tagline",
+      "label": "Tagline – front panel",
+      "text": "Start tapping, swishing & shaking your tail fins!",
+      "block_ids": [
+        "B0_4"
+      ],
+      "bbox": {
+        "page": 0,
+        "x0": 230.0,
+        "y0": 240.0,
+        "x1": 586.0,
+        "y1": 262.0
+      },
+      "panel": "front"
+    },
+    {
+      "id": "E4",
+      "element_type": "claim",
+      "label": "Honey claim – front panel",
+      "text": "Sweetened with real honey",
+      "block_ids": [
+        "B0_5"
+      ],
+      "bbox": {
+        "page": 0,
+        "x0": 260.0,
+        "y0": 600.0,
+        "x1": 456.0,
+        "y1": 620.0
+      },
+      "panel": "front"
+    },
+    {
+      "id": "E5",
+      "element_type": "claim",
+      "label": "Whole grain claim – front panel",
+      "text": "Whole grain oats",
+      "block_ids": [
+        "B0_6"
+      ],
+      "bbox": {
+        "page": 0,
+        "x0": 260.0,
+        "y0": 630.0,
+        "x1": 456.0,
+        "y1": 650.0
+      },
+      "panel": "front"
+    },
+    {
+      "id": "E6",
+      "element_type": "net_weight",
+      "label": "Net weight – front panel",
+      "text": "NET WT 16.9 OZ (1 LB 0.9 OZ) 480g",
+      "block_ids": [
+        "B0_7"
+      ],
+      "bbox": {
+        "page": 0,
+        "x0": 220.0,
+        "y0": 740.0,
+        "x1": 440.0,
+        "y1": 756.0
+      },
+      "panel": "front"
+    },
+    {
+      "id": "E7",
+      "element_type": "nutrition_facts",
+      "label": "Nutrition Facts – left side panel",
+      "text": "Nutrition Facts Calories 230 Total Sugars 9g  Incl. 7g Added Sugars",
+      "block_ids": [
+        "B0_8",
+        "B0_11",
+        "B0_12"
+      ],
+      "bbox": {
+        "page": 0,
+        "x0": 20.0,
+        "y0": 60.0,
+        "x1": 184.0,
+        "y1": 172.0
+      },
+      "panel": "side_left"
+    },
+    {
+      "id": "E8",
+      "element_type": "servings",
+      "label": "Servings – left side panel",
+      "text": "About 9 servings per container Serving size 2/3 cup (55g)",
+      "block_ids": [
+        "B0_9",
+        "B0_10"
+      ],
+      "bbox": {
+        "page": 0,
+        "x0": 20.0,
+        "y0": 90.0,
+        "x1": 184.0,
+        "y1": 116.0
+      },
+      "panel": "side_left"
+    },
+    {
+      "id": "E9",
+      "element_type": "net_weight",
+      "label": "Net weight – right side panel",
+      "text": "NET WT 16.9 OZ (1 LB 0.9 OZ) 480g",
+      "block_ids": [
+        "B0_13"
+      ],
+      "bbox": {
+        "page": 0,
+        "x0": 630.0,
+        "y0": 60.0,
+        "x1": 798.0,
+        "y1": 72.0
+      },
+      "panel": "side_right"
+    },
+    {
+      "id": "E10",
+      "element_type": "storage_instructions",
+      "label": "Storage – right side panel",
+      "text": "Store in a cool, dry place. Reseal after opening.",
+      "block_ids": [
+        "B0_14"
+      ],
+      "bbox": {
+        "page": 0,
+        "x0": 630.0,
+        "y0": 90.0,
+        "x1": 798.0,
+        "y1": 112.0
+      },
+      "panel": "side_right"
+    },
+    {
+      "id": "E11",
+      "element_type": "barcode",
+      "label": "Barcode – right side panel",
+      "text": "0 12345 67890 5",
+      "block_ids": [
+        "B0_15"
+      ],
+      "bbox": {
+        "page": 0,
+        "x0": 650.0,
+        "y0": 640.0,
+        "x1": 780.0,
+        "y1": 656.0
+      },
+      "panel": "side_right"
+    },
+    {
+      "id": "E12",
+      "element_type": "ingredients",
+      "label": "Ingredients – back panel",
+      "text": "INGREDIENTS: WHOLE GRAIN OATS, CANE SUGAR, CANOLA AND/OR SUNFLOWER OIL, HONEY, DRIED STRAWBERRIES, ALMONDS, RICE FLOUR, NATURAL FLAVOR, SALT.",
+      "block_ids": [
+        "B0_16"
+      ],
+      "bbox": {
+        "page": 0,
+        "x0": 840.0,
+        "y0": 80.0,
+        "x1": 1200.0,
+        "y1": 124.0
+      },
+      "panel": "back"
+    },
+    {
+      "id": "E13",
+      "element_type": "allergen_statement",
+      "label": "Allergen statement – back panel",
+      "text": "CONTAINS: ALMONDS.",
+      "block_ids": [
+        "B0_17"
+      ],
+      "bbox": {
+        "page": 0,
+        "x0": 840.0,
+        "y0": 130.0,
+        "x1": 1000.0,
+        "y1": 142.0
+      },
+      "panel": "back"
+    },
+    {
+      "id": "E14",
+      "element_type": "marketing_copy",
+      "label": "Marketing copy – back panel",
+      "text": "Crunchy clusters baked with golden honey and a splash of berries.",
+      "block_ids": [
+        "B0_18"
+      ],
+      "bbox": {
+        "page": 0,
+        "x0": 840.0,
+        "y0": 200.0,
+        "x1": 1200.0,
+        "y1": 230.0
+      },
+      "panel": "back"
+    },
+    {
+      "id": "E15",
+      "element_type": "manufacturer_address",
+      "label": "Manufacturer address – back panel",
+      "text": "Distributed by Dancing Fish Foods, Portland, OR 97201",
+      "block_ids": [
+        "B0_19"
+      ],
+      "bbox": {
+        "page": 0,
+        "x0": 840.0,
+        "y0": 700.0,
+        "x1": 1100.0,
+        "y1": 712.0
+      },
+      "panel": "back"
+    },
+    {
+      "id": "E16",
+      "element_type": "website_social",
+      "label": "Website / social – back panel",
+      "text": "www.dancingfish.example  @dancingfish",
+      "block_ids": [
+        "B0_20"
+      ],
+      "bbox": {
+        "page": 0,
+        "x0": 840.0,
+        "y0": 720.0,
+        "x1": 1100.0,
+        "y1": 732.0
+      },
+      "panel": "back"
+    },
+    {
+      "id": "E17",
+      "element_type": "image",
+      "label": "Honey dipper illustration – front panel",
+      "text": "",
+      "block_ids": [],
+      "bbox": {
+        "page": 0,
+        "x0": 470.0,
+        "y0": 560.0,
+        "x1": 590.0,
+        "y1": 640.0
+      },
+      "panel": "front"
+    }
+  ],
+  "panels": {
+    "side_left": {
+      "page": 0,
+      "x0": 0.0,
+      "y0": 0.0,
+      "x1": 204.0,
+      "y1": 792.0
+    },
+    "front": {
+      "page": 0,
+      "x0": 204.0,
+      "y0": 0.0,
+      "x1": 612.0,
+      "y1": 792.0
+    },
+    "side_right": {
+      "page": 0,
+      "x0": 612.0,
+      "y0": 0.0,
+      "x1": 816.0,
+      "y1": 792.0
+    },
+    "back": {
+      "page": 0,
+      "x0": 816.0,
+      "y0": 0.0,
+      "x1": 1224.0,
+      "y1": 792.0
+    }
+  }
+}
