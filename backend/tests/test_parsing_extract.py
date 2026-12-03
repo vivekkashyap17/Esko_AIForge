@@ -114,3 +114,11 @@ def test_render_pages_dpi(tmp_path):
     assert (info.image_width, info.image_height) == (400, 300) and info.image_url == "pages/0.png"
     with pytest.raises(ValueError):
         render_pages(str(pdf), str(tmp_path / "out"), dpi=0)
+
+
+def test_bug05_open_pdf_error_has_no_path(tmp_path):
+    bad = tmp_path / "broken.pdf"
+    bad.write_bytes(b"%PDF-1.7 broken")
+    with pytest.raises(ValueError) as err:
+        extract_artwork(str(bad), "x", str(tmp_path / "job"))
+    assert str(tmp_path) not in str(err.value) and "broken.pdf" not in str(err.value)

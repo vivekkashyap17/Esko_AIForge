@@ -79,3 +79,27 @@ def test_dev_mocks_still_valid():
     assert Brief(**brief.model_dump()) == brief
     assert all(c.email_quote in dev_mocks.MOCK_EMAIL for c in brief.changes)
     assert ArtworkModel(**dev_mocks.mock_artwork().model_dump()).blocks
+
+
+# ---------- P8 regression: BUG-05 (no server paths in error messages) ----------
+BROKEN = b"%PDF-1.7 this is not really a pdf"
+
+
+def _no_internals(detail: str) -> None:
+    assert "/" not in detail and "\\" not in detail and "jobs" not in detail and "Failed to open" not in detail
+
+
+def test_bug05_broken_pdf_upload_message_has_no_path(client):
+    r = client.post("/api/jobs", files={"artwork": ("broken.pdf", BROKEN, "application/pdf")},
+                    data={"email_text": "x" * 30})
+    assert r.status_code == 400
+    assert r.json()["detail"] == "Could not read the artwork PDF. Please export it again."
+    _no_internals(r.json()["detail"])
+
+
+def test_bug05_broken_revised_pdf_message_has_no_path(client):
+    job_id = _create(client)
+    client.post(f"/api/jobs/{job_id}/analyze")
+    r = client.post(f"/api/jobs/{job_id}/verify", files={"artwork": ("rev.pdf", BROKEN, "application/pdf")})
+    assert r.status_code == 400
+    assert r.json()["detail"] == "Could not read the revised PDF. Please export it again."

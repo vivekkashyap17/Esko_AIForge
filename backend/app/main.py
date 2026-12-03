@@ -79,7 +79,8 @@ def _new_job(email_text: str, artwork: bytes, name: str, spec: bytes | None) -> 
         pipeline.prepare_artwork(job.job_id)
     except ValueError as exc:
         store.drop(job.job_id)
-        raise HTTPException(400, f"Could not read the artwork PDF: {exc}") from exc
+        log.warning("upload %s: unreadable PDF: %s", job.job_id, exc)
+        raise HTTPException(400, "Could not read the artwork PDF. Please export it again.") from exc
     return job
 
 
@@ -225,7 +226,7 @@ def export(job_id: str, fmt: str):
             media, name = "application/pdf", "annotated_artwork.pdf"
     except Exception as exc:
         log.exception("export %s failed", fmt)
-        raise HTTPException(500, f"Export '{fmt}' failed: {exc}") from exc
+        raise HTTPException(500, f"Export '{fmt}' failed. Please try again; details are in the server log.") from exc
     stem, ext = name.rsplit(".", 1)
     return FileResponse(path, media_type=media, filename=f"{stem}_{job_id}.{ext}")
 
@@ -241,6 +242,7 @@ async def verify(job_id: str, artwork: UploadFile = File(...)) -> VerifyReport:
     try:
         revised = extract_artwork(str(rev_dir / "revised.pdf"), f"{job_id}-rev", str(rev_dir))
     except ValueError as exc:
-        raise HTTPException(400, f"Could not read the revised PDF: {exc}") from exc
+        log.warning("verify %s: unreadable PDF: %s", job_id, exc)
+        raise HTTPException(400, "Could not read the revised PDF. Please export it again.") from exc
     store.add_audit(job_id, "user", "verify", detail=artwork.filename or "revised.pdf")
     return verify_revision(brief, job.artwork, revised)

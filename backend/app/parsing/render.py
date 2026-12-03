@@ -7,11 +7,14 @@ Example:
 """
 from __future__ import annotations
 
+import logging
 from pathlib import Path
 
 import pymupdf
 
 from ..schemas import PageInfo
+
+log = logging.getLogger(__name__)
 
 MAX_PIXELS = 40_000_000          # keep huge dielines from exhausting memory
 
@@ -20,8 +23,9 @@ def open_pdf(pdf_path: str | Path) -> pymupdf.Document:
     """Open a PDF or raise ValueError with a friendly message."""
     try:
         doc = pymupdf.open(str(pdf_path))
-    except Exception as exc:  # pymupdf raises several types
-        raise ValueError(f"Cannot open PDF: {exc}") from exc
+    except Exception as exc:  # pymupdf raises several types; its message contains the file path
+        log.warning("cannot open PDF %s: %s", pdf_path, exc)
+        raise ValueError("The file is damaged or is not a real PDF") from exc
     if not doc.is_pdf:
         doc.close()
         raise ValueError("File is not a PDF")
