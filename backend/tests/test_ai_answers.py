@@ -54,7 +54,7 @@ def test_input_brief_is_not_modified(brief):
 def test_keep_values_and_tbd(brief):
     q = _q(brief, "nutrition facts values")
     keep = apply_answers(brief, [AnswerItem(question_id=q.id, answer=C.OPT_KEEP_VALUES)])
-    assert all(r.new_value == r.current_value for r in _linked(keep, q))
+    assert all(r.new_value == C.NO_CHANGE_VALUE and not r.needs_input for r in _linked(keep, q))   # BUG-04
     tbd = apply_answers(brief, [AnswerItem(question_id=q.id, answer=C.OPT_TBD)])
     assert all(r.new_value == C.TBD_VALUE and r.source_type == "user_answer" for r in _linked(tbd, q))
 
