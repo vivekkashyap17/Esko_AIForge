@@ -44,6 +44,7 @@ class Job:
     spec: Optional[SpecSheet] = None
     brief: Optional[Brief] = None
     audit: list[AuditEntry] = field(default_factory=list)
+    base_warnings: list[str] = field(default_factory=list)   # step failures + spec warnings
 
     @property
     def pages_dir(self) -> Path:
@@ -111,6 +112,11 @@ class JobStore:
     def audit_for_row(self, job_id: str, row_id: str) -> list[AuditEntry]:
         with self._lock:
             return [e for e in self._jobs[job_id].audit if e.row_id == row_id]
+
+    def drop(self, job_id: str) -> None:
+        """Forget a job (e.g. its upload was not a usable PDF)."""
+        with self._lock:
+            self._jobs.pop(job_id, None)
 
     def clear(self) -> None:
         """Drop all jobs from memory (tests). Files on disk are left alone."""

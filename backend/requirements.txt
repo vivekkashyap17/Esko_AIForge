@@ -13,3 +13,4 @@ google-genai
 pillow
 pytest
 httpx
+pypdf
