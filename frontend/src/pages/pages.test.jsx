@@ -1,6 +1,6 @@
 // P6a gate in jsdom: every page renders on mock data with no console errors.
 // (The real-browser version of this check is `npm run smoke`.)
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { AppRoutes } from '../App'
@@ -96,5 +96,56 @@ describe('every page renders with mocks, no console errors', () => {
   it('unknown route', () => {
     renderAt('/nope')
     expect(screen.getByRole('heading', { name: 'Page not found' })).toBeInTheDocument()
+  })
+})
+
+describe('P6b: real-API behaviour', () => {
+  it('Analyzing an already-analysed job loads the brief and never re-runs (decisions survive)', async () => {
+    const id = await analyzedJob()
+    await mockApi.patchRow(id, 'R2', { status: 'accepted' })
+    const analyze = vi.spyOn(mockApi, 'analyze')
+    renderAt(`/jobs/${id}/analyzing`)
+    expect(await screen.findByRole('heading', { name: 'Brief ready' })).toBeInTheDocument()
+    expect(await screen.findByRole('table', { name: 'Revision brief' }, { timeout: 4000 })).toBeInTheDocument()
+    expect(analyze).not.toHaveBeenCalled()
+    expect(document.querySelector('tbody[data-row-id="R2"]')).toHaveAttribute('data-status', 'accepted')
+  })
+
+  it('Analyzing a run that is already going (refresh / 2nd tab) follows it instead of starting another', async () => {
+    const { job_id: id } = await mockApi.startDemo()
+    setMockLatency(0.15)
+    const running = mockApi.analyze(id) // started "elsewhere"
+    await new Promise((r) => setTimeout(r, 120))
+    const analyze = vi.spyOn(mockApi, 'analyze')
+    renderAt(`/jobs/${id}/analyzing`)
+    expect(await screen.findByText(/already running, so we are following it/)).toBeInTheDocument()
+    await running
+    expect(await screen.findByRole('table', { name: 'Revision brief' }, { timeout: 6000 })).toBeInTheDocument()
+    expect(analyze).not.toHaveBeenCalled()
+  }, 10_000)
+
+  it('after a row edit the warnings banner is re-read from the server', async () => {
+    const id = await analyzedJob()
+    renderAt(`/jobs/${id}/review`)
+    await screen.findByRole('table', { name: 'Revision brief' })
+    const real = mockApi.getBrief.bind(mockApi)
+    vi.spyOn(mockApi, 'getBrief').mockImplementation(async (j) => ({ ...(await real(j)), warnings: ['Fresh warning from the server'] }))
+    const row = document.querySelector('tbody[data-row-id="R2"]')
+    await userEvent.click(within(row).getByRole('button', { name: 'Accept' }))
+    expect(await screen.findByText('Fresh warning from the server')).toBeInTheDocument()
+  })
+
+  it('a failed pipeline step is shown in red above the normal warnings', async () => {
+    const id = await analyzedJob()
+    const real = mockApi.getBrief.bind(mockApi)
+    vi.spyOn(mockApi, 'getBrief').mockImplementation(async (j) => {
+      const b = await real(j)
+      return { ...b, warnings: ['Not print-ready: barcode pending', 'reading_email failed: LLMUnavailable: no API key'] }
+    })
+    renderAt(`/jobs/${id}/review`)
+    const failed = await screen.findByRole('alert', { name: 'Failed analysis steps' })
+    expect(failed).toHaveTextContent('reading_email failed: LLMUnavailable: no API key')
+    expect(screen.getByRole('status', { name: 'Warnings' })).toHaveTextContent('Not print-ready: barcode pending')
+    expect(screen.getByRole('status', { name: 'Warnings' })).not.toHaveTextContent('failed:')
   })
 })

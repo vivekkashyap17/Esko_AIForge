@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { CircleAlert, LoaderCircle, ShieldCheck } from 'lucide-react'
 import FileDrop from '../components/FileDrop'
+import { TaggedValue } from '../components/BriefRowView'
 import { JobGate } from '../components/StatusViews'
 import { api } from '../api'
 import { useJob } from '../context/BriefContext'
@@ -84,7 +85,7 @@ function Verify({ brief, jobId }) {
                   {report.results.map((r) => (
                     <tr key={r.row_id} className="border-t border-slate-100 align-top" data-verify-row={r.row_id}>
                       <td className="px-3 py-2"><span className="font-mono text-xs text-slate-500">{r.row_id}</span> {rowsById[r.row_id]?.element}</td>
-                      <td className="px-3 py-2">{rowsById[r.row_id]?.new_value ?? <span className="text-slate-400">—</span>}</td>
+                      <td className="px-3 py-2">{rowsById[r.row_id]?.new_value != null ? <TaggedValue value={rowsById[r.row_id].new_value} /> : <span className="text-slate-400">—</span>}</td>
                       <td className="px-3 py-2"><span className={`whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold ${STATUS_STYLE[r.status]}`}>{VERIFY_LABELS[r.status]}</span></td>
                       <td className="px-3 py-2 text-slate-600">{r.found_text ?? <span className="text-slate-400">—</span>}{r.note && <span className="block text-xs text-slate-400">{r.note}</span>}</td>
                     </tr>

@@ -1,22 +1,34 @@
 // Questions drawer: one card per question with "Why we ask", option buttons and free text.
 // Not a chat (DESIGN.md §1.4). Submit sends only new/changed answers → POST /answers.
+// One answer per card: the exact option text, or the typed text (the backend matches options
+// exactly). "Enter …" options need a typed value, which is what gets sent.
 import { useEffect, useRef, useState } from 'react'
 import { CircleCheck, MessageCircleQuestion, X } from 'lucide-react'
-import { composeAnswer, openBlockingQuestions } from '../utils/briefUtils'
+import { answerFromDraft, incompleteDrafts, openBlockingQuestions, optionNeedsText } from '../utils/briefUtils'
 import { QUESTION_KIND_LABELS } from '../utils/labels'
 
-function initialDraft(q) {
+export function initialDraft(q) {
   if (!q.answer) return { option: '', text: '' }
   if (q.options.includes(q.answer)) return { option: q.answer, text: '' }
-  const opt = q.options.find((o) => q.answer.startsWith(`${o}: `))
-  return opt ? { option: opt, text: q.answer.slice(opt.length + 2) } : { option: '', text: q.answer }
+  return { option: '', text: q.answer }
 }
 
 /** Pure: which answers changed versus what the brief already holds. */
 export function pendingAnswers(questions, drafts) {
   return questions
-    .map((q) => ({ question_id: q.id, answer: composeAnswer(drafts[q.id]?.option, drafts[q.id]?.text) }))
+    .map((q) => ({ question_id: q.id, answer: answerFromDraft(drafts[q.id]) }))
     .filter((a) => a.answer && a.answer !== (questions.find((q) => q.id === a.question_id).answer ?? ''))
+}
+
+/** Pure: next draft after picking an option (null = unpick) or typing text. */
+export function nextDraft(draft, { option, text }) {
+  if (option === null) return { option: '', text: draft.text } // unpick: typed text stays the answer
+  if (option !== undefined) {
+    // a plain option replaces typed text; an "enter …" option keeps it (the text is the value)
+    return optionNeedsText(option) ? { option, text: draft.text } : { option, text: '' }
+  }
+  // typing replaces a plain option (one answer per card)
+  return { option: text.trim() && !optionNeedsText(draft.option) ? '' : draft.option, text }
 }
 
 export default function QuestionPanel({ questions, onSubmit, onClose, focusId, readOnly = false }) {
@@ -25,6 +37,7 @@ export default function QuestionPanel({ questions, onSubmit, onClose, focusId, r
   const [error, setError] = useState('')
   const listRef = useRef(null)
   const changed = pendingAnswers(questions, drafts)
+  const incomplete = incompleteDrafts(questions, drafts)
   const open = openBlockingQuestions(questions).length
 
   useEffect(() => {
@@ -37,7 +50,7 @@ export default function QuestionPanel({ questions, onSubmit, onClose, focusId, r
     return () => document.removeEventListener('keydown', onKey)
   }, [onClose])
 
-  const setDraft = (id, patch) => setDrafts((d) => ({ ...d, [id]: { ...d[id], ...patch } }))
+  const setDraft = (id, change) => setDrafts((d) => ({ ...d, [id]: nextDraft(d[id], change) }))
   const submit = async () => {
     setSaving(true)
     setError('')
@@ -67,9 +80,13 @@ export default function QuestionPanel({ questions, onSubmit, onClose, focusId, r
         </div>
         <footer className="flex items-center gap-2 border-t border-slate-200 px-4 py-3">
           {error && <p role="alert" className="mr-auto text-xs text-bad-fg">{error}</p>}
-          <span className="mr-auto text-xs text-slate-500">{!error && (changed.length ? `${changed.length} answer${changed.length > 1 ? 's' : ''} to send` : 'Pick an option or type an answer')}</span>
+          {!error && (incomplete.length ? (
+            <span className="mr-auto text-xs font-medium text-need-fg">Type the value for {incomplete.join(', ')}</span>
+          ) : (
+            <span className="mr-auto text-xs text-slate-500">{changed.length ? `${changed.length} answer${changed.length > 1 ? 's' : ''} to send` : 'Pick an option or type an answer'}</span>
+          ))}
           <button type="button" onClick={onClose} className="btn-secondary">Cancel</button>
-          <button type="button" onClick={submit} disabled={!changed.length || saving || readOnly} className="btn-primary">
+          <button type="button" onClick={submit} disabled={!changed.length || incomplete.length > 0 || saving || readOnly} className="btn-primary">
             {saving ? 'Saving…' : 'Submit answers'}
           </button>
         </footer>
@@ -79,6 +96,14 @@ export default function QuestionPanel({ questions, onSubmit, onClose, focusId, r
 }
 
 function QuestionCard({ q, draft, focused, readOnly, onChange }) {
+  const inputRef = useRef(null)
+  const wantsText = optionNeedsText(draft.option)
+  const missingText = wantsText && !draft.text.trim()
+  const pick = (o) => {
+    const on = draft.option === o
+    onChange({ option: on ? null : o })
+    if (!on && optionNeedsText(o)) setTimeout(() => inputRef.current?.focus(), 0)
+  }
   return (
     <section
       data-question-id={q.id}
@@ -103,7 +128,7 @@ function QuestionCard({ q, draft, focused, readOnly, onChange }) {
             const on = draft.option === o
             return (
               <button key={o} type="button" role="radio" aria-checked={on} disabled={readOnly}
-                onClick={() => onChange({ option: on ? '' : o })}
+                onClick={() => pick(o)}
                 className={`rounded-md border px-2.5 py-1 text-left text-[13px] transition-colors ${on ? 'border-brand bg-brand text-white' : 'border-slate-300 bg-white text-slate-700 hover:border-brand'}`}>
                 {o}
               </button>
@@ -111,14 +136,16 @@ function QuestionCard({ q, draft, focused, readOnly, onChange }) {
           })}
         </div>
       )}
-      {q.allow_free_text && (
+      {(q.allow_free_text || wantsText) && (
         <input
+          ref={inputRef}
           value={draft.text}
           disabled={readOnly}
           onChange={(e) => onChange({ text: e.target.value })}
-          placeholder={q.options.length ? 'Add details or type your own answer…' : 'Type your answer…'}
+          placeholder={wantsText ? `Type the value (${draft.option})…` : q.options.length ? '…or type your own answer' : 'Type your answer…'}
           aria-label={`Answer for ${q.id}`}
-          className="mt-2 w-full rounded-md border border-slate-300 px-2 py-1 text-[13px] focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand"
+          aria-invalid={missingText}
+          className={`mt-2 w-full rounded-md border px-2 py-1 text-[13px] focus:outline-none focus:ring-1 ${missingText ? 'border-need-fg focus:ring-need-fg' : 'border-slate-300 focus:border-brand focus:ring-brand'}`}
         />
       )}
       {q.related_row_ids.length > 0 && <p className="mt-1.5 text-[11px] text-slate-400">Affects {q.related_row_ids.join(', ')}</p>}

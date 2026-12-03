@@ -1,7 +1,7 @@
 import brief from '../mocks/brief.json'
 import {
-  changedRowIds, composeAnswer, filterCounts, filterRows, finalizeState, highConfidencePending,
-  needsInput, questionForRow, rowNumber, briefSummary,
+  answerFromDraft, changedRowIds, filterCounts, filterRows, finalizeState, highConfidencePending, incompleteDrafts,
+  needsInput, openQuestionForRow, optionNeedsText, questionForRow, rowNumber, briefSummary, splitValueTag,
 } from './briefUtils'
 import { validateUpload } from '../pages/UploadPage'
 import { pendingAnswers } from '../components/QuestionPanel'
@@ -81,11 +81,38 @@ describe('small helpers', () => {
     expect(questionForRow({ question_ids: [] }, qs)).toBeNull()
   })
 
-  it('composeAnswer joins option and free text', () => {
-    expect(composeAnswer('Enter new order', 'oats, date syrup')).toBe('Enter new order: oats, date syrup')
-    expect(composeAnswer('Same position', '  ')).toBe('Same position')
-    expect(composeAnswer('', 'free')).toBe('free')
-    expect(composeAnswer(undefined, undefined)).toBe('')
+  it('answerFromDraft never glues option + text (the backend matches option text exactly)', () => {
+    expect(answerFromDraft({ option: 'Keep current values — R&D confirmed no change', text: '' })).toBe('Keep current values — R&D confirmed no change')
+    expect(answerFromDraft({ option: 'Enter new order', text: ' oats, date syrup ' })).toBe('oats, date syrup')
+    expect(answerFromDraft({ option: 'Enter value', text: '' })).toBe('') // incomplete, not sent
+    expect(answerFromDraft({ option: '', text: 'free' })).toBe('free')
+    expect(answerFromDraft(undefined)).toBe('')
+  })
+
+  it('optionNeedsText spots the "enter a value" options of the real pipeline', () => {
+    for (const o of ['Upload/enter values', 'Enter new order', 'Enter value']) expect(optionNeedsText(o)).toBe(true)
+    for (const o of ['Same position', 'Keep the claim', 'About 7', '600 g', 'Leave as TBD placeholder']) expect(optionNeedsText(o)).toBe(false)
+  })
+
+  it('incompleteDrafts lists "enter …" picks with no typed value', () => {
+    const qs = [{ id: 'Q1' }, { id: 'Q2' }, { id: 'Q3' }]
+    const drafts = { Q1: { option: 'Upload/enter values', text: '' }, Q2: { option: 'Enter new order', text: 'oats' }, Q3: { option: 'Yes', text: '' } }
+    expect(incompleteDrafts(qs, drafts)).toEqual(['Q1'])
+  })
+
+  it('openQuestionForRow is null once every linked question is answered', () => {
+    const qs = [{ id: 'Q1', answer: 'Keep the claim' }, { id: 'Q2', answer: null }]
+    expect(openQuestionForRow({ question_ids: ['Q1', 'Q2'] }, qs).id).toBe('Q2')
+    expect(openQuestionForRow({ question_ids: ['Q1'] }, qs)).toBeNull()
+  })
+
+  it('splitValueTag splits the backend markers off the value', () => {
+    expect(splitValueTag('[REMOVE]')).toEqual({ tag: 'REMOVE', text: '' })
+    expect(splitValueTag('[EMPTY PLACEHOLDER] barcode pending – keep size and quiet zone'))
+      .toEqual({ tag: 'EMPTY PLACEHOLDER', text: 'barcode pending – keep size and quiet zone' })
+    expect(splitValueTag('[TBD – value pending]')).toEqual({ tag: 'TBD – value pending', text: '' })
+    expect(splitValueTag('600g')).toEqual({ tag: null, text: '600g' })
+    expect(splitValueTag(null)).toEqual({ tag: null, text: '' })
   })
 
   it('pendingAnswers sends only new or changed answers', () => {

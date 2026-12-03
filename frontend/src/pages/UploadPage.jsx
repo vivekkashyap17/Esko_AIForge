@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { CircleAlert, LoaderCircle, Play, ShieldCheck } from 'lucide-react'
 import FileDrop from '../components/FileDrop'
+import ServerNotice from '../components/ServerNotice'
 import { api } from '../api'
 import { errorMessage } from '../utils/errors'
 
@@ -59,6 +60,7 @@ export default function UploadPage() {
           Add the current artwork and paste the email from the product team. RevBrief AI finds every element that
           must change, including the changes the email didn&apos;t mention, and asks you about anything it doesn&apos;t know.
         </p>
+        <ServerNotice />
 
         <div className="card mt-6 space-y-5 p-6">
           <div className="grid gap-4 md:grid-cols-2">

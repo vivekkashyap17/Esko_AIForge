@@ -1,4 +1,8 @@
 // Screen 2 — Analyzing: POST /analyze (sync on the backend) while polling GET /status every 1 s.
+// Opening the page never re-runs a finished analysis (that would wipe the user's decisions):
+//   status "done"            → load the saved brief and go to Review
+//   status mid-run           → analysis already running (page refresh / 2nd tab): just poll
+//   status "parsing", 0 %    → fresh job: start POST /analyze
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { CircleAlert, RefreshCw } from 'lucide-react'
@@ -10,6 +14,24 @@ import { errorMessage } from '../utils/errors'
 
 const POLL_MS = 1000
 const inflight = new Map() // jobId → analyze promise (React StrictMode mounts effects twice)
+
+/** Pure: what to do for a job, given its current /status (attempt > 0 = user asked to run again). */
+export function analysisMode(status, attempt = 0) {
+  if (attempt > 0) return 'run'
+  if (status?.step === 'done') return 'load'
+  if (status && !(status.step === 'parsing' && !status.progress) && status.step !== 'error') return 'resume'
+  return 'run'
+}
+
+async function waitForDone(jobId, isAlive) {
+  for (;;) {
+    await new Promise((r) => setTimeout(r, POLL_MS))
+    if (!isAlive()) return null
+    const s = await api.getStatus(jobId)
+    if (s.step === 'done') return api.getBrief(jobId)
+    if (s.step === 'error') throw new Error(s.message || 'Analysis failed on the server.')
+  }
+}
 
 function runAnalysis(jobId, attempt) {
   const key = `${jobId}#${attempt}`
@@ -30,6 +52,7 @@ export default function AnalyzingPage() {
   const [error, setError] = useState(null)
   const [attempt, setAttempt] = useState(0)
   const [elapsed, setElapsed] = useState(0)
+  const [resumed, setResumed] = useState(false)
   const lastStep = useRef('parsing')
 
   useEffect(() => {
@@ -51,9 +74,17 @@ export default function AnalyzingPage() {
     }, POLL_MS)
 
     let timer
-    runAnalysis(jobId, attempt)
+    const job = async () => {
+      const mode = analysisMode(attempt > 0 ? null : await api.getStatus(jobId), attempt)
+      if (!alive) return null
+      setResumed(mode === 'resume')
+      if (mode === 'load') return api.getBrief(jobId)
+      if (mode === 'resume') return waitForDone(jobId, () => alive)
+      return runAnalysis(jobId, attempt)
+    }
+    job()
       .then(async (brief) => {
-        if (!alive) return
+        if (!alive || !brief) return
         clearInterval(poll)
         setStatus({ step: 'done', progress: 100, message: 'Done' })
         setFacts(briefSummary(brief))
@@ -80,6 +111,12 @@ export default function AnalyzingPage() {
         <p className="mt-1 text-slate-600">
           {error ? 'Something went wrong while building the brief.' : 'Reading the artwork and the email, then looking for every change that follows from it.'}
         </p>
+        {resumed && !error && status.step !== 'done' && (
+          <p className="mt-2 flex flex-wrap items-center gap-2 text-[13px] text-slate-500">
+            This analysis was already running, so we are following it.
+            <button type="button" className="font-medium text-brand underline" onClick={() => setAttempt((a) => a + 1)}>Start again</button>
+          </p>
+        )}
 
         <div className="card mt-6 p-4">
           <StepProgress status={status} failed={Boolean(error)} lastStep={lastStep.current} />

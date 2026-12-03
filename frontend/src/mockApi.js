@@ -91,6 +91,10 @@ export const mockApi = {
     return createJob(emailText)
   },
 
+  async health() {
+    return { ok: true, mock_ai: true, llm_provider: 'mock', llm_key: false }
+  },
+
   async startDemo() {
     await delay(200)
     return createJob('(sample email)')

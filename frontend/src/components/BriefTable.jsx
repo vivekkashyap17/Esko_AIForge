@@ -12,7 +12,7 @@ import { COPY } from '../utils/labels'
  */
 export default function BriefTable({
   rows, filter = 'all', selectedRowId, onSelect = () => {}, onAccept, onEdit, onReject, onReset = () => {},
-  questions = [], onOpenQuestion = () => {}, flashIds = [], readOnly = false,
+  questions = [], onOpenQuestion = () => {}, flashIds = [], readOnly = false, emptyText = COPY.empty,
 }) {
   const [editingId, setEditingId] = useState(null)
   const [busyId, setBusyId] = useState(null)
@@ -43,7 +43,7 @@ export default function BriefTable({
     return (
       <div className="flex flex-col items-center justify-center gap-2 py-12 text-slate-500" data-testid="brief-empty">
         <Inbox size={28} className="text-slate-300" aria-hidden />
-        <p>{COPY.empty}</p>
+        <p className="max-w-md text-center">{emptyText}</p>
       </div>
     )
   }

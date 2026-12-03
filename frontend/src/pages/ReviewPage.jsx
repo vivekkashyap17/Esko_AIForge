@@ -6,12 +6,13 @@ import ArtworkViewer from '../components/ArtworkViewer'
 import BriefTable from '../components/BriefTable'
 import DoNotChangeList from '../components/DoNotChangeList'
 import QuestionPanel from '../components/QuestionPanel'
-import WarningsBanner from '../components/WarningsBanner'
+import WarningsBanner, { splitWarnings } from '../components/WarningsBanner'
 import { FilterBar, FinalizeBar, QuestionsBanner } from '../components/ReviewBars'
 import { JobGate } from '../components/StatusViews'
 import { api } from '../api'
 import { useJob } from '../context/BriefContext'
 import { errorMessage } from '../utils/errors'
+import { COPY } from '../utils/labels'
 
 export default function ReviewPage() {
   const { jobId } = useParams()
@@ -130,6 +131,7 @@ function Review({ job, jobId }) {
             onOpenQuestion={openQuestions}
             flashIds={flashIds}
             readOnly={readOnly}
+            emptyText={splitWarnings(brief.warnings).failed.length ? COPY.emptyAfterFailure : COPY.empty}
           />
         </div>
 

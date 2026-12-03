@@ -70,18 +70,31 @@ export function BriefProvider({ children }) {
     setBrief((b) => (b ? { ...b, rows: b.rows.map((r) => (r.id === row.id ? row : r)) } : b))
   }, [])
 
+  // PATCH returns only the row, but the backend also recomputes brief.warnings (e.g. "2 row(s)
+  // still need input" disappears after an edit). Re-read them so the banner is never stale.
+  const refreshWarnings = useCallback(async (id) => {
+    try {
+      const fresh = await api.getBrief(id)
+      setBrief((b) => (b?.job_id === id ? { ...b, warnings: fresh.warnings } : b))
+    } catch {
+      // keep the old warnings; the row change itself succeeded
+    }
+  }, [])
+
   const updateRow = useCallback(async (rowId, patch) => {
     const row = await api.patchRow(jobId, rowId, patch)
     mergeRow(row)
+    await refreshWarnings(jobId)
     return row
-  }, [jobId, mergeRow])
+  }, [jobId, mergeRow, refreshWarnings])
 
   const acceptHighConfidence = useCallback(async () => {
     const targets = highConfidencePending(briefRef.current?.rows ?? [])
     const rows = await Promise.all(targets.map((r) => api.patchRow(jobId, r.id, { status: 'accepted' })))
     rows.forEach(mergeRow)
+    if (rows.length) await refreshWarnings(jobId)
     return rows.length
-  }, [jobId, mergeRow])
+  }, [jobId, mergeRow, refreshWarnings])
 
   const submitAnswers = useCallback(async (answers) => {
     const before = briefRef.current?.rows ?? []

@@ -80,10 +80,37 @@ export function briefSummary(brief) {
   }
 }
 
-/** Compose the answer string sent to POST /answers from an option and free text. */
-export function composeAnswer(option, text) {
-  const o = (option ?? '').trim()
-  const t = (text ?? '').trim()
-  if (o && t) return `${o}: ${t}`
-  return o || t
+/** Options such as "Upload/enter values", "Enter new order", "Enter value" need a typed value. */
+export const optionNeedsText = (option) => /\benter\b/i.test(option ?? '')
+
+/**
+ * The answer string sent to POST /answers for one question card.
+ * The backend matches option text EXACTLY (P3: "send the option text back"), so never glue
+ * option and text together: typed text is the answer, otherwise the chosen option.
+ * An "enter …" option with nothing typed is incomplete → ''.
+ */
+export function answerFromDraft(draft) {
+  const option = (draft?.option ?? '').trim()
+  const text = (draft?.text ?? '').trim()
+  if (text) return text
+  return optionNeedsText(option) ? '' : option
+}
+
+/** Question ids whose card picked an "enter …" option but has no typed value yet. */
+export function incompleteDrafts(questions = [], drafts = {}) {
+  return questions
+    .filter((q) => optionNeedsText(drafts[q.id]?.option) && !(drafts[q.id]?.text ?? '').trim())
+    .map((q) => q.id)
+}
+
+/** First linked question that is still open (a needs-input row points the user there). */
+export function openQuestionForRow(row, questions = []) {
+  const q = questionForRow(row, questions)
+  return q && !q.answer ? q : null
+}
+
+/** "[EMPTY PLACEHOLDER] barcode pending" → { tag: 'EMPTY PLACEHOLDER', text: 'barcode pending' }. */
+export function splitValueTag(value) {
+  const m = /^\[([^\]]{2,40})\]\s*(.*)$/s.exec(value ?? '')
+  return m ? { tag: m[1], text: m[2] } : { tag: null, text: value ?? '' }
 }

@@ -1,0 +1,961 @@
+{
+ "job_id": "demo0000p5",
+ "product_name": "Granola Berry Crunch",
+ "changes": [
+  {
+   "id": "C1",
+   "element_type": "net_weight",
+   "action": "replace",
+   "target_hint": "480 g",
+   "old_value": "480 g",
+   "new_value": "600 g",
+   "email_quote": "Hi team, we are moving Berry Crunch from 480 g to 600 g from the next production run.",
+   "email_line": 1
+  },
+  {
+   "id": "C2",
+   "element_type": "ingredients",
+   "action": "update",
+   "target_hint": "oil",
+   "old_value": null,
+   "new_value": "sunflower oil",
+   "email_quote": "the oil is now sunflower oil only",
+   "email_line": 2
+  },
+  {
+   "id": "C3",
+   "element_type": "ingredients",
+   "action": "replace",
+   "target_hint": "honey",
+   "old_value": "honey",
+   "new_value": "date syrup",
+   "email_quote": "replacing the honey with date syrup",
+   "email_line": 2
+  },
+  {
+   "id": "C4",
+   "element_type": "tagline",
+   "action": "replace",
+   "target_hint": "Start tapping, swishing & shaking your tail fins!",
+   "old_value": "Start tapping, swishing & shaking your tail fins!",
+   "new_value": "Berry good mornings start with a splash of crunch",
+   "email_quote": "Please remove the line \"Start tapping, swishing & shaking your tail fins!\" as marketing is replacing it with new copy \"Berry good mornings start with a splash of crunch\".",
+   "email_line": 3
+  },
+  {
+   "id": "C5",
+   "element_type": "barcode",
+   "action": "leave_empty",
+   "target_hint": "barcode",
+   "old_value": null,
+   "new_value": null,
+   "email_quote": "The new barcode is coming from the GS1 team next week, so leave that empty for now.",
+   "email_line": 4
+  }
+ ],
+ "rows": [
+  {
+   "id": "R1",
+   "element": "Net weight (back)",
+   "element_type": "net_weight",
+   "current_value": "480g",
+   "new_value": "600g",
+   "location_text": "Back panel, bottom",
+   "bboxes": [
+    {
+     "page": 0,
+     "x0": 179.67547607421875,
+     "y0": 785.3455810546875,
+     "x1": 209.64002990722656,
+     "y1": 797.7072143554688
+    }
+   ],
+   "reason": "Email: net weight changes (C1); current format mirrored",
+   "source_type": "email",
+   "source_ref": "Email line 1",
+   "evidence": [
+    {
+     "kind": "email",
+     "text": "Hi team, we are moving Berry Crunch from 480 g to 600 g from the next production run.",
+     "ref": "email line 1",
+     "bbox": null
+    },
+    {
+     "kind": "artwork",
+     "text": "480g",
+     "ref": "B0_83",
+     "bbox": {
+      "page": 0,
+      "x0": 179.67547607421875,
+      "y0": 785.3455810546875,
+      "x1": 209.64002990722656,
+      "y1": 797.7072143554688
+     }
+    },
+    {
+     "kind": "rule",
+     "text": "600 g = 21.16 oz = 1 lb 5.2 oz; current format mirrored",
+     "ref": "rule:net_weight_mirror",
+     "bbox": null
+    },
+    {
+     "kind": "rule",
+     "text": "US labels normally declare net quantity in metric and US units (21 CFR 101.105). Dual form: NET WT 21.2 OZ (1 LB 5.2 OZ) 600g",
+     "ref": "rule:net_weight_us_dual",
+     "bbox": null
+    }
+   ],
+   "confidence": 0.95,
+   "verified_on_artwork": true,
+   "needs_input": false,
+   "question_ids": [
+    "Q6",
+    "Q10"
+   ],
+   "status": "pending",
+   "user_note": null,
+   "related_change_id": "C1"
+  },
+  {
+   "id": "R2",
+   "element": "Ingredients list (back)",
+   "element_type": "ingredients",
+   "current_value": "Vegetable Oil (Rapeseed and Sunflower in varying proportions)",
+   "new_value": "Sunflower Oil",
+   "location_text": "Back panel, centre",
+   "bboxes": [
+    {
+     "page": 0,
+     "x0": 134.56422424316406,
+     "y0": 618.9135131835938,
+     "x1": 235.45376586914062,
+     "y1": 639.9135131835938
+    }
+   ],
+   "reason": "Email: recipe change (C2).",
+   "source_type": "email",
+   "source_ref": "Email line 2",
+   "evidence": [
+    {
+     "kind": "email",
+     "text": "the oil is now sunflower oil only",
+     "ref": "email line 2",
+     "bbox": null
+    },
+    {
+     "kind": "artwork",
+     "text": "Vegetable Oil (Rapeseed and Sunflower in varying proportions)",
+     "ref": "B0_37+B0_40+B0_44",
+     "bbox": {
+      "page": 0,
+      "x0": 134.56422424316406,
+      "y0": 618.9135131835938,
+      "x1": 235.45376586914062,
+      "y1": 639.9135131835938
+     }
+    }
+   ],
+   "confidence": 0.95,
+   "verified_on_artwork": true,
+   "needs_input": false,
+   "question_ids": [
+    "Q2"
+   ],
+   "status": "pending",
+   "user_note": null,
+   "related_change_id": "C2"
+  },
+  {
+   "id": "R3",
+   "element": "Ingredients list (back)",
+   "element_type": "ingredients",
+   "current_value": "Honey (1%)",
+   "new_value": "Date Syrup",
+   "location_text": "Back panel, centre",
+   "bboxes": [
+    {
+     "page": 0,
+     "x0": 134.56422424316406,
+     "y0": 648.9135131835938,
+     "x1": 240.7045135498047,
+     "y1": 662.4135131835938
+    }
+   ],
+   "reason": "Email: recipe change (C3). The declared percentage must be confirmed.",
+   "source_type": "email",
+   "source_ref": "Email line 2",
+   "evidence": [
+    {
+     "kind": "email",
+     "text": "replacing the honey with date syrup",
+     "ref": "email line 2",
+     "bbox": null
+    },
+    {
+     "kind": "artwork",
+     "text": "Honey (1%)",
+     "ref": "B0_48+B0_51",
+     "bbox": {
+      "page": 0,
+      "x0": 134.56422424316406,
+      "y0": 648.9135131835938,
+      "x1": 240.7045135498047,
+      "y1": 662.4135131835938
+     }
+    }
+   ],
+   "confidence": 0.95,
+   "verified_on_artwork": true,
+   "needs_input": false,
+   "question_ids": [
+    "Q2",
+    "Q3",
+    "Q11"
+   ],
+   "status": "pending",
+   "user_note": null,
+   "related_change_id": "C3"
+  },
+  {
+   "id": "R4",
+   "element": "Tagline (back)",
+   "element_type": "tagline",
+   "current_value": "Start tapping, swishing & shaking your tail fins!",
+   "new_value": "Berry good mornings start with a splash of crunch",
+   "location_text": "Back panel, top-left",
+   "bboxes": [
+    {
+     "page": 0,
+     "x0": 72.08013153076172,
+     "y0": 526.4899291992188,
+     "x1": 210.44802856445312,
+     "y1": 573.1473999023438
+    }
+   ],
+   "reason": "Email asks to replace this text (C4)",
+   "source_type": "email",
+   "source_ref": "Email line 3",
+   "evidence": [
+    {
+     "kind": "email",
+     "text": "Please remove the line \"Start tapping, swishing & shaking your tail fins!\" as marketing is replacing it with new copy \"Berry good mornings start with a splash of crunch\".",
+     "ref": "email line 3",
+     "bbox": null
+    },
+    {
+     "kind": "artwork",
+     "text": "Start tapping, swishing & shaking your tail fins!",
+     "ref": "B0_17+B0_19+B0_21",
+     "bbox": {
+      "page": 0,
+      "x0": 72.08013153076172,
+      "y0": 526.4899291992188,
+      "x1": 210.44802856445312,
+      "y1": 573.1473999023438
+     }
+    },
+    {
+     "kind": "rule",
+     "text": "New text is 49 characters vs 49 (length ratio 1.00) and 6% wider than the old text at 13.7 pt. It may not fit the same 138×47 pt area: reflow the lines or reduce to about 12.9 pt (check legibility minimums).",
+     "ref": "rule:text_fit",
+     "bbox": null
+    }
+   ],
+   "confidence": 0.95,
+   "verified_on_artwork": true,
+   "needs_input": false,
+   "question_ids": [
+    "Q8"
+   ],
+   "status": "pending",
+   "user_note": null,
+   "related_change_id": "C4"
+  },
+  {
+   "id": "R5",
+   "element": "Barcode (graphic, layer 'UPC A')",
+   "element_type": "barcode",
+   "current_value": "[barcode graphic]",
+   "new_value": "[EMPTY PLACEHOLDER] barcode pending – keep size and quiet zone",
+   "location_text": "Back panel, bottom-left",
+   "bboxes": [
+    {
+     "page": 0,
+     "x0": 76.11426544189453,
+     "y0": 791.2578125,
+     "x1": 166.8229217529297,
+     "y1": 833.7775268554688
+    }
+   ],
+   "reason": "Email: barcode to be left empty (C5). Not print-ready until the final barcode is supplied",
+   "source_type": "email",
+   "source_ref": "Email line 4",
+   "evidence": [
+    {
+     "kind": "email",
+     "text": "The new barcode is coming from the GS1 team next week, so leave that empty for now.",
+     "ref": "email line 4",
+     "bbox": null
+    },
+    {
+     "kind": "artwork",
+     "text": "Barcode (graphic, layer 'UPC A')",
+     "ref": "G1",
+     "bbox": {
+      "page": 0,
+      "x0": 76.11426544189453,
+      "y0": 791.2578125,
+      "x1": 166.8229217529297,
+      "y1": 833.7775268554688
+     }
+    }
+   ],
+   "confidence": 0.95,
+   "verified_on_artwork": true,
+   "needs_input": false,
+   "question_ids": [
+    "Q9"
+   ],
+   "status": "pending",
+   "user_note": null,
+   "related_change_id": "C5"
+  },
+  {
+   "id": "R6",
+   "element": "Servings per container (Nutrition Facts)",
+   "element_type": "servings",
+   "current_value": "8 servings per container",
+   "new_value": null,
+   "location_text": "Left side panel, top",
+   "bboxes": [
+    {
+     "page": 0,
+     "x0": 1110.720458984375,
+     "y0": 510.3439636230469,
+     "x1": 1206.76220703125,
+     "y1": 519.3439331054688
+    }
+   ],
+   "reason": "Servings per container change with the new net weight, but the serving size on the artwork has no gram value, so the number cannot be computed safely",
+   "source_type": "inferred",
+   "source_ref": "Rule from C1 (net weight change)",
+   "evidence": [
+    {
+     "kind": "artwork",
+     "text": "8 servings per container",
+     "ref": "B0_15",
+     "bbox": {
+      "page": 0,
+      "x0": 1110.720458984375,
+      "y0": 510.3439636230469,
+      "x1": 1206.76220703125,
+      "y1": 519.3439331054688
+     }
+    },
+    {
+     "kind": "artwork",
+     "text": "Serving size 85",
+     "ref": "B0_16",
+     "bbox": {
+      "page": 0,
+      "x0": 1110.720458984375,
+      "y0": 520.6599731445312,
+      "x1": 1242.761474609375,
+      "y1": 530.6599731445312
+     }
+    },
+    {
+     "kind": "rule",
+     "text": "Possible values (confirm): if the serving size '85' is grams: 600 ÷ 85 = 7.1 → 'About 7'; if the serving size stays the same: 8 × 600/480 = 10.0 → '10'",
+     "ref": "rule:servings_candidates",
+     "bbox": null
+    }
+   ],
+   "confidence": 0.6,
+   "verified_on_artwork": true,
+   "needs_input": true,
+   "question_ids": [
+    "Q7",
+    "Q10"
+   ],
+   "status": "pending",
+   "user_note": null,
+   "related_change_id": "C1"
+  },
+  {
+   "id": "R7",
+   "element": "Nutrition Facts values (calories, fat, sugars …)",
+   "element_type": "nutrition_facts",
+   "current_value": "Calories 166",
+   "new_value": null,
+   "location_text": "Left side panel, centre",
+   "bboxes": [
+    {
+     "page": 0,
+     "x0": 1110.720458984375,
+     "y0": 492.17938232421875,
+     "x1": 1242.765869140625,
+     "y1": 770.251220703125
+    }
+   ],
+   "reason": "Recipe change (C2, C3) changes nutrient values. New values must come from R&D / lab analysis; they are never estimated",
+   "source_type": "inferred",
+   "source_ref": "Rule from C2, C3 (recipe change)",
+   "evidence": [
+    {
+     "kind": "artwork",
+     "text": "Nutrition Facts",
+     "ref": "B0_12",
+     "bbox": {
+      "page": 0,
+      "x0": 1110.720458984375,
+      "y0": 492.17938232421875,
+      "x1": 1242.765869140625,
+      "y1": 508.17938232421875
+     }
+    },
+    {
+     "kind": "artwork",
+     "text": "Calories 166",
+     "ref": "B0_20",
+     "bbox": {
+      "page": 0,
+      "x0": 1110.720458984375,
+      "y0": 542.7778930664062,
+      "x1": 1242.7618408203125,
+      "y1": 564.7778930664062
+     }
+    }
+   ],
+   "confidence": 0.9,
+   "verified_on_artwork": true,
+   "needs_input": true,
+   "question_ids": [
+    "Q1"
+   ],
+   "status": "pending",
+   "user_note": null,
+   "related_change_id": "C2"
+  },
+  {
+   "id": "R8",
+   "element": "Front-of-pack nutrition icons",
+   "element_type": "nutrition_facts",
+   "current_value": "46kcal",
+   "new_value": null,
+   "location_text": "Back panel, middle-left",
+   "bboxes": [
+    {
+     "page": 0,
+     "x0": 73.47276306152344,
+     "y0": 599.7283325195312,
+     "x1": 120.72124481201172,
+     "y1": 724.3994140625
+    }
+   ],
+   "reason": "Energy / nutrient icons repeat the nutrition values, which change with the recipe (C2, C3)",
+   "source_type": "inferred",
+   "source_ref": "Rule from C2, C3 (recipe change)",
+   "evidence": [
+    {
+     "kind": "artwork",
+     "text": "46kcal",
+     "ref": "B0_35",
+     "bbox": {
+      "page": 0,
+      "x0": 77.0328140258789,
+      "y0": 610.9803466796875,
+      "x1": 92.91344451904297,
+      "y1": 616.9803466796875
+     }
+    }
+   ],
+   "confidence": 0.8,
+   "verified_on_artwork": true,
+   "needs_input": true,
+   "question_ids": [
+    "Q1"
+   ],
+   "status": "pending",
+   "user_note": null,
+   "related_change_id": "C2"
+  },
+  {
+   "id": "R9",
+   "element": "Claim (top back)",
+   "element_type": "claim",
+   "current_value": "NO ADDED SUGAR",
+   "new_value": null,
+   "location_text": "Top flap (back panel), centre",
+   "bboxes": [
+    {
+     "page": 0,
+     "x0": 188.6453094482422,
+     "y0": 219.0244140625,
+     "x1": 225.49758911132812,
+     "y1": 256.52630615234375
+    }
+   ],
+   "reason": "C3 adds 'date syrup', which counts as an added sugar; this claim may no longer be allowed",
+   "source_type": "inferred",
+   "source_ref": "Inferred from C3 (honey → date syrup)",
+   "evidence": [
+    {
+     "kind": "email",
+     "text": "replacing the honey with date syrup",
+     "ref": "email line 2",
+     "bbox": null
+    },
+    {
+     "kind": "artwork",
+     "text": "NO ADDED SUGAR",
+     "ref": "B0_2+B0_3+B0_4",
+     "bbox": {
+      "page": 0,
+      "x0": 188.6453094482422,
+      "y0": 219.0244140625,
+      "x1": 225.49758911132812,
+      "y1": 256.52630615234375
+     }
+    }
+   ],
+   "confidence": 0.6,
+   "verified_on_artwork": true,
+   "needs_input": true,
+   "question_ids": [
+    "Q5",
+    "Q11"
+   ],
+   "status": "pending",
+   "user_note": null,
+   "related_change_id": "C3"
+  }
+ ],
+ "questions": [
+  {
+   "id": "Q1",
+   "kind": "missing_info",
+   "text": "Please provide the updated Nutrition Facts values for the new recipe (oil → sunflower oil, honey → date syrup).",
+   "why": "Recipe changes change calories, fat and sugars. We never estimate nutrition values.",
+   "options": [
+    "Upload/enter values",
+    "Keep current values — R&D confirmed no change",
+    "Leave as TBD placeholder"
+   ],
+   "allow_free_text": true,
+   "blocking": true,
+   "related_row_ids": [
+    "R7",
+    "R8"
+   ],
+   "answer": null
+  },
+  {
+   "id": "Q2",
+   "kind": "missing_info",
+   "text": "Does the ingredient order change after changing oil to sunflower oil and replacing honey with date syrup?",
+   "why": "Ingredients are listed by weight; the email does not say where the new ingredients go.",
+   "options": [
+    "Same position",
+    "Enter new order"
+   ],
+   "allow_free_text": true,
+   "blocking": true,
+   "related_row_ids": [
+    "R2",
+    "R3"
+   ],
+   "answer": null
+  },
+  {
+   "id": "Q3",
+   "kind": "missing_info",
+   "text": "What percentage of date syrup should be declared? ('Honey (1%)' was declared as 1%)",
+   "why": "The old ingredient had a declared percentage; the new one's is not given.",
+   "options": [
+    "Same as before (1%)",
+    "Remove the percentage"
+   ],
+   "allow_free_text": true,
+   "blocking": true,
+   "related_row_ids": [
+    "R3"
+   ],
+   "answer": null
+  },
+  {
+   "id": "Q4",
+   "kind": "confirm_inference",
+   "text": "The artwork already says the product is vegan, but it contained honey. With honey removed, keep the vegan claim?",
+   "why": "Honey is an animal product; check other ingredients too.",
+   "options": [
+    "Keep the claim",
+    "Remove the claim",
+    "Ask regulatory"
+   ],
+   "allow_free_text": true,
+   "blocking": false,
+   "related_row_ids": [],
+   "answer": null
+  },
+  {
+   "id": "Q5",
+   "kind": "conflict",
+   "text": "Date syrup counts as an added sugar. Keep 'NO ADDED SUGAR' / 'Incl. 0g Added Sugars 0%' on the artwork?",
+   "why": "US rules treat syrups as added sugars; the claim may become false.",
+   "options": [
+    "Remove the claim",
+    "Keep the claim",
+    "Ask regulatory"
+   ],
+   "allow_free_text": true,
+   "blocking": true,
+   "related_row_ids": [
+    "R9"
+   ],
+   "answer": null
+  },
+  {
+   "id": "Q6",
+   "kind": "missing_info",
+   "text": "Will the carton size/dieline change for 600 g?",
+   "why": "More product usually needs a bigger carton, which changes the whole layout.",
+   "options": [
+    "Same carton",
+    "New carton (dieline to follow)",
+    "Not sure yet"
+   ],
+   "allow_free_text": true,
+   "blocking": true,
+   "related_row_ids": [
+    "R1"
+   ],
+   "answer": null
+  },
+  {
+   "id": "Q7",
+   "kind": "missing_info",
+   "text": "Servings per container for 600 g? The serving size on the artwork ('Serving size 85') cannot be used safely.",
+   "why": "Servings = net weight ÷ serving size; the serving size has no unit or does not match.",
+   "options": [
+    "About 7",
+    "10",
+    "Enter value"
+   ],
+   "allow_free_text": true,
+   "blocking": true,
+   "related_row_ids": [
+    "R6"
+   ],
+   "answer": null
+  },
+  {
+   "id": "Q8",
+   "kind": "missing_info",
+   "text": "Exact text for the new line? (the old line ended with '!')",
+   "why": "The email gives the new copy without final punctuation; casing/punctuation must be exact.",
+   "options": [
+    "Berry good mornings start with a splash of crunch",
+    "Berry good mornings start with a splash of crunch!",
+    "Berry good mornings start with a splash of crunch."
+   ],
+   "allow_free_text": true,
+   "blocking": true,
+   "related_row_ids": [
+    "R4"
+   ],
+   "answer": null
+  },
+  {
+   "id": "Q9",
+   "kind": "confirm_inference",
+   "text": "Confirm: send artwork to designer with empty barcode placeholder (not print-ready)?",
+   "why": "The new barcode comes later; the artwork cannot go to print without it.",
+   "options": [
+    "Yes",
+    "Wait for GS1"
+   ],
+   "allow_free_text": true,
+   "blocking": false,
+   "related_row_ids": [
+    "R5"
+   ],
+   "answer": null
+  },
+  {
+   "id": "Q10",
+   "kind": "conflict",
+   "text": "Spec sheet says 480g, email says 600 g. Which is correct?",
+   "why": "The spec sheet and the email disagree; the spec sheet may need an update.",
+   "options": [
+    "600 g",
+    "480g"
+   ],
+   "allow_free_text": true,
+   "blocking": true,
+   "related_row_ids": [
+    "R1",
+    "R6"
+   ],
+   "answer": null
+  },
+  {
+   "id": "Q11",
+   "kind": "conflict",
+   "text": "Spec sheet ingredients still list honey, email says date syrup. Which is correct?",
+   "why": "The spec sheet and the email disagree; the spec sheet may need an update.",
+   "options": [
+    "Email (date syrup)",
+    "Spec sheet (honey)"
+   ],
+   "allow_free_text": true,
+   "blocking": true,
+   "related_row_ids": [
+    "R3",
+    "R9"
+   ],
+   "answer": null
+  }
+ ],
+ "do_not_change": [
+  {
+   "id": "D1",
+   "element": "Allergen statement (back)",
+   "current_value": "ALLERGEN INFORMATION: May Contain Almonds, May Contain Brazil Nuts, May Contain Pecan Nuts, May Contain Walnuts or Cereals Containing Gluten, May Contain Nuts, Oats.",
+   "location_text": "Back panel, bottom",
+   "bbox": {
+    "page": 0,
+    "x0": 134.56422424316406,
+    "y0": 686.4135131835938,
+    "x1": 264.75244140625,
+    "y1": 722.4135131835938
+   },
+   "reason": "No requested change mentions an allergen – keep exactly as is. The recipe changed, so QA should confirm the new ingredients bring no new allergen."
+  },
+  {
+   "id": "D2",
+   "element": "Storage instructions (back)",
+   "current_value": "Store in a cool, dry place. Once opened, keep packaging closed and eat within a month or by date shown, for best before, see base of pack.",
+   "location_text": "Back panel, bottom",
+   "bbox": {
+    "page": 0,
+    "x0": 180.33270263671875,
+    "y0": 802.4586791992188,
+    "x1": 295.2278137207031,
+    "y1": 830.7586669921875
+   },
+   "reason": "Storage instructions – not affected by any requested change."
+  },
+  {
+   "id": "D3",
+   "element": "Manufacturer statement (back)",
+   "current_value": "PRODUCED BY DANCING FISH GRANOLA CO.",
+   "location_text": "Back panel, bottom-right",
+   "bbox": {
+    "page": 0,
+    "x0": 325.20660400390625,
+    "y0": 817.4461669921875,
+    "x1": 418.56475830078125,
+    "y1": 830.809326171875
+   },
+   "reason": "Manufacturer details – not affected by any requested change."
+  },
+  {
+   "id": "D4",
+   "element": "Claim (back)",
+   "current_value": "DIETARY INFORMATION: Suitable for Vegans.",
+   "location_text": "Back panel, bottom",
+   "bbox": {
+    "page": 0,
+    "x0": 134.56422424316406,
+    "y0": 731.4135131835938,
+    "x1": 262.0759582519531,
+    "y1": 737.4979248046875
+   },
+   "reason": "Claim still correct after the requested changes – keep as is."
+  },
+  {
+   "id": "D5",
+   "element": "Claim (back)",
+   "current_value": "All our products are certified organic, GMO free, suitable for vegetarians (vegan), with no artificial additives.",
+   "location_text": "Back panel, bottom-left",
+   "bbox": {
+    "page": 0,
+    "x0": 78.51704406738281,
+    "y0": 754.3861694335938,
+    "x1": 211.6107940673828,
+    "y1": 775.1861572265625
+   },
+   "reason": "Claim still correct after the requested changes – keep as is."
+  },
+  {
+   "id": "D6",
+   "element": "Claim (top front)",
+   "current_value": "HIGH-GRAIN",
+   "location_text": "Top flap (front panel), middle-right",
+   "bbox": {
+    "page": 0,
+    "x0": 900.226318359375,
+    "y0": 186.84451293945312,
+    "x1": 1050.198974609375,
+    "y1": 203.8235626220703
+   },
+   "reason": "Claim still correct after the requested changes – keep as is."
+  },
+  {
+   "id": "D7",
+   "element": "Claim (top back)",
+   "current_value": "OVEN BAKED",
+   "location_text": "Top flap (back panel), centre",
+   "bbox": {
+    "page": 0,
+    "x0": 272.7920837402344,
+    "y0": 245.3332061767578,
+    "x1": 303.8227233886719,
+    "y1": 267.3243408203125
+   },
+   "reason": "Claim still correct after the requested changes – keep as is."
+  },
+  {
+   "id": "D8",
+   "element": "Claim (top back)",
+   "current_value": "GMO FREE",
+   "location_text": "Top flap (back panel), bottom",
+   "bbox": {
+    "page": 0,
+    "x0": 226.28009033203125,
+    "y0": 312.3062744140625,
+    "x1": 256.4440002441406,
+    "y1": 340.70556640625
+   },
+   "reason": "Claim still correct after the requested changes – keep as is."
+  },
+  {
+   "id": "D9",
+   "element": "Claim (back)",
+   "current_value": "PACKED WITH GOODNESS",
+   "location_text": "Back panel, top-right",
+   "bbox": {
+    "page": 0,
+    "x0": 271.05694580078125,
+    "y0": 481.0398864746094,
+    "x1": 414.975341796875,
+    "y1": 598.118408203125
+   },
+   "reason": "Claim still correct after the requested changes – keep as is."
+  },
+  {
+   "id": "D10",
+   "element": "Claim (front)",
+   "current_value": "PACKED WITH GOODNESS",
+   "location_text": "Front panel, top",
+   "bbox": {
+    "page": 0,
+    "x0": 711.1726684570312,
+    "y0": 510.09521484375,
+    "x1": 1018.0817260742188,
+    "y1": 587.91455078125
+   },
+   "reason": "Claim still correct after the requested changes – keep as is."
+  },
+  {
+   "id": "D11",
+   "element": "Product name (front)",
+   "current_value": "GRANOLA",
+   "location_text": "Front panel, top",
+   "bbox": {
+    "page": 0,
+    "x0": 687.074951171875,
+    "y0": 412.4577331542969,
+    "x1": 1048.708984375,
+    "y1": 530.911865234375
+   },
+   "reason": "Product name – not affected by any requested change."
+  },
+  {
+   "id": "D12",
+   "element": "Product name (back)",
+   "current_value": "GRANOLA",
+   "location_text": "Back panel, top-right",
+   "bbox": {
+    "page": 0,
+    "x0": 229.89666748046875,
+    "y0": 422.47821044921875,
+    "x1": 416.85675048828125,
+    "y1": 553.219482421875
+   },
+   "reason": "Product name – not affected by any requested change."
+  },
+  {
+   "id": "D13",
+   "element": "Product name (back)",
+   "current_value": "BERRY CRUNCH",
+   "location_text": "Back panel, top-left",
+   "bbox": {
+    "page": 0,
+    "x0": 86.01217651367188,
+    "y0": 499.7196960449219,
+    "x1": 193.99954223632812,
+    "y1": 514.6600341796875
+   },
+   "reason": "Product name – not affected by any requested change."
+  },
+  {
+   "id": "D14",
+   "element": "Text (back)",
+   "current_value": "GRANOLA",
+   "location_text": "Back panel, bottom-right",
+   "bbox": {
+    "page": 0,
+    "x0": 352.1230773925781,
+    "y0": 803.5809326171875,
+    "x1": 392.3360290527344,
+    "y1": 811.6949462890625
+   },
+   "reason": "Not affected by any requested change."
+  },
+  {
+   "id": "D15",
+   "element": "Product name (front)",
+   "current_value": "BERRY CRUNCH",
+   "location_text": "Front panel, bottom-right",
+   "bbox": {
+    "page": 0,
+    "x0": 875.0018310546875,
+    "y0": 809.6185913085938,
+    "x1": 1009.9860229492188,
+    "y1": 828.2940673828125
+   },
+   "reason": "Product name – not affected by any requested change."
+  },
+  {
+   "id": "D16",
+   "element": "Text (side left)",
+   "current_value": "PACKAGING POWERED BY",
+   "location_text": "Left side panel, bottom",
+   "bbox": {
+    "page": 0,
+    "x0": 1098.771240234375,
+    "y0": 819.7145385742188,
+    "x1": 1185.689697265625,
+    "y1": 825.4262084960938
+   },
+   "reason": "Not affected by any requested change."
+  }
+ ],
+ "warnings": [
+  "Not print-ready: barcode / UPC is pending (empty placeholder until GS1 supplies it).",
+  "Not print-ready: Nutrition Facts values are pending from R&D.",
+  "2 row(s) still need input before the brief is complete.",
+  "Blocking questions are unanswered; the brief cannot be finalised yet.",
+  "Spec sheet still says net weight '480g', but the email (C1) changes it to '600 g'. Update the spec sheet too.",
+  "Spec sheet still says ingredients 'Honey (9%)', but the email (C3) changes it to 'date syrup'. Update the spec sheet too.",
+  "Spec sheet still says tagline 'Start tapping, swishing & shaking your tail fins!', but the email (C4) changes it to 'Berry good mornings start with a splash of crunch'. Update the spec sheet too.",
+  "Spec sheet still says upc '1 20000 00003 6', but the email (C5) changes it to an empty placeholder (new value pending). Update the spec sheet too.",
+  "Spec sheet ingredients differ from the artwork: 'Vegetable Oils (in varying proportions)', 'Honey (9%)' are in the spec sheet but not on the artwork. Check which one is right and update the spec sheet or the brief.",
+  "Spec sheet says Sodium 25mg, but the artwork Nutrition Facts shows 'Sodium 23mg'. Check which one is right and update the spec sheet or the brief.",
+  "Spec sheet says Total carbohydrate 15g, but the artwork Nutrition Facts shows 'Total Carbohydrate 66g 18%'. Check which one is right and update the spec sheet or the brief."
+ ],
+ "finalized": false,
+ "created_at": "2026-12-03T09:17:40.531856"
+}

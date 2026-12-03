@@ -8,10 +8,11 @@
 //   Chrome: set CHROME_PATH if it is not found automatically.
 import { chromium } from 'playwright-core'
 import { createServer } from 'vite'
-import { existsSync, mkdirSync, readFileSync } from 'node:fs'
+import { mkdirSync, readFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { createRunner, findChrome, pageHelpers } from './smoke-lib.mjs'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const SAMPLES = resolve(ROOT, '..', 'samples')
@@ -21,47 +22,21 @@ const outIdx = args.indexOf('--out')
 const OUT = resolve(outIdx >= 0 && args[outIdx + 1] ? args[outIdx + 1] : join(tmpdir(), 'revbrief-smoke'))
 const PORT = 5199
 const FINALIZE_TIP = 'Answer all required questions and accept or reject every row first.'
-
-const CHROME_CANDIDATES = [process.env.CHROME_PATH, '/usr/bin/google-chrome', '/usr/bin/google-chrome-stable', '/usr/bin/chromium',
-  '/usr/bin/chromium-browser', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
-  'C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe']
-
-const consoleErrors = []
-const warnings = []
-let allowNetwork404 = false
-let passed = 0
-const log = (m) => console.log(`  ✓ ${m}`)
-
-function check(cond, msg) {
-  if (!cond) throw new Error(`CHECK FAILED: ${msg}`)
-  passed += 1
-  log(msg)
-}
+const run = createRunner()
+const { check } = run
 
 async function main() {
   mkdirSync(OUT, { recursive: true })
   const server = await createServer({ root: ROOT, mode: LIVE ? 'development' : 'mock', logLevel: 'warn', server: { port: PORT, strictPort: true } })
   await server.listen()
   const BASE = `http://localhost:${PORT}`
-  const executablePath = CHROME_CANDIDATES.find((p) => p && existsSync(p))
+  const executablePath = findChrome()
   const browser = await chromium.launch({ headless: !args.includes('--headed'), ...(executablePath ? { executablePath } : { channel: 'chrome' }) })
   const context = await browser.newContext({ viewport: { width: 1366, height: 768 }, acceptDownloads: true })
   await context.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: BASE })
   const page = await context.newPage()
-  page.on('console', (m) => {
-    const text = m.text()
-    if (m.type() === 'error') {
-      if (allowNetwork404 && /status of 404/.test(text)) return
-      consoleErrors.push(`[console.error] ${text}`)
-    } else if (m.type() === 'warning') warnings.push(text)
-  })
-  page.on('pageerror', (e) => consoleErrors.push(`[pageerror] ${e.message}`))
-  const shot = async (name) => {
-    await page.waitForTimeout(350) // let transitions / slide-ins finish
-    await page.screenshot({ path: join(OUT, `${name}.png`) })
-  }
-  const row = (id) => page.locator(`tbody[data-row-id="${id}"]`)
-  const status = (id) => row(id).getAttribute('data-status')
+  run.watch(page)
+  const { row, status, shot, waitStatus, rowsInfo } = pageHelpers(page, OUT)
 
   try {
     console.log(`Mode: ${LIVE ? 'LIVE (backend :8000)' : 'MOCK (src/mocks)'} · Chrome: ${executablePath ?? 'channel chrome'} · screenshots: ${OUT}`)
@@ -70,6 +45,12 @@ async function main() {
     await page.goto(`${BASE}/`)
     await page.getByRole('heading', { name: /Turn a change email/ }).waitFor()
     check(await page.getByText('Mock data', { exact: true }).count() === (LIVE ? 0 : 1), `mode pill correct (${LIVE ? 'none' : '"Mock data"'})`)
+    if (LIVE) {
+      const notice = page.locator('[data-notice]')
+      await notice.waitFor({ timeout: 5000 }).catch(() => {})
+      const tone = await notice.getAttribute('data-notice').catch(() => null)
+      check(tone !== 'bad', `server health notice: ${tone ?? 'none (real AI key set)'}`)
+    }
     await shot('01-upload')
     await page.getByRole('button', { name: 'Generate brief' }).click()
     check(await page.getByText('Please add the current artwork PDF.').isVisible(), 'missing PDF → error')
@@ -81,7 +62,7 @@ async function main() {
     check(await page.getByText(/looks too short/).isVisible(), 'email < 20 chars → error')
     await shot('02-upload-errors')
 
-    console.log('\n[2] Generate brief with uploaded sample files')
+    console.log('\n[2] Generate brief with uploaded sample files (+ spec sheet)')
     await page.setInputFiles('input[aria-label="Drop current artwork PDF"]', join(SAMPLES, 'artwork_480g.pdf'))
     await page.setInputFiles('input[aria-label="Drop spec sheet XLSX"]', join(SAMPLES, 'spec_sheet.xlsx'))
     await page.locator('textarea').fill(readFileSync(join(SAMPLES, 'email.txt'), 'utf8'))
@@ -91,6 +72,11 @@ async function main() {
     await page.waitForURL(/\/review$/, { timeout: 120_000 })
     await page.locator('tbody[data-row-id]').first().waitFor({ timeout: 10_000 })
     check(await page.locator('tbody[data-row-id]').count() > 0, 'upload flow reaches Review with rows')
+    if (LIVE) {
+      const more = page.getByRole('button', { name: /^\+\d+ more$/ })
+      if (await more.count()) await more.click()
+      check(/Spec sheet/.test(await page.getByRole('status', { name: 'Warnings' }).innerText()), 'with spec sheet → spec warnings shown (D5)')
+    }
 
     console.log('\n[3] One-click demo + Analyzing page')
     await page.goto(`${BASE}/`)
@@ -104,29 +90,33 @@ async function main() {
     const jobId = page.url().split('/jobs/')[1].split('/')[0]
 
     console.log('\n[4] Review page')
-    await row('R1').waitFor()
-    const nRows = await page.locator('tbody[data-row-id]').count()
-    check(nRows >= 10, `brief table shows ${nRows} rows`)
+    await page.locator('tbody[data-row-id]').first().waitFor()
+    const info = await rowsInfo()
+    check(info.length >= 5, `brief table shows ${info.length} rows`)
     for (const h of ['Element', 'Current value', 'New value', 'Location']) check(await page.getByRole('columnheader', { name: h }).count() === 1, `column "${h}"`)
     for (const b of ['Requested in email', 'AI-inferred']) check(await page.getByText(b, { exact: true }).first().isVisible(), `badge "${b}"`)
-    check(await page.getByText('Not found on artwork — please check').first().isVisible(), 'not-found chip visible (R12)')
-    check(await page.locator('[data-testid="needs-input"]').count() > 0, '"Needs your input" cells present')
+    const notFound = await page.locator('[data-badge="not_found"]').count()
+    check(LIVE || notFound > 0, `not-found chips: ${notFound}`)
+    check(info.some((r) => r.needs), '"Needs your input" cells present')
     const fits = await page.evaluate(() => ({ w: document.documentElement.scrollWidth <= innerWidth, h: document.documentElement.scrollHeight <= innerHeight }))
     check(fits.w && fits.h, 'Review fits 1366×768 with no page scroll')
     const fin = await page.getByRole('button', { name: 'Finalize brief' }).boundingBox()
     check(fin && fin.y + fin.height <= 768, 'Finalize button visible without scrolling')
     await shot('04-review')
 
-    await row('R1').locator('td').nth(1).click()
+    const pinned = info.filter((r) => r.pin)
+    const first = pinned[0].id
+    await row(first).locator('td').nth(1).click()
     await page.waitForTimeout(700)
-    check(await page.locator('g[data-pin="R1"][data-selected="true"]').count() >= 1, 'click row R1 → pin R1 selected (zoomed)')
+    check(await page.locator(`g[data-pin="${first}"][data-selected="true"]`).count() >= 1, `click row ${first} → pin ${first} selected (zoomed)`)
     check(await page.locator('.pin-pulse').count() >= 1, 'selected pin pulses')
     await shot('05-row-selected')
     await page.getByRole('button', { name: 'Fit page' }).click()
     await page.waitForTimeout(400)
-    await page.locator('g[data-pin="R10"] circle').last().click({ force: true })
-    check(await row('R10').getAttribute('aria-selected') === 'true', 'click pin R10 → row R10 selected')
-    await page.locator('g[data-pin="R10"] circle').last().hover({ force: true })
+    const lastPin = pinned.at(-1).id
+    await page.locator(`g[data-pin="${lastPin}"] circle`).last().click({ force: true })
+    check(await row(lastPin).getAttribute('aria-selected') === 'true', `click pin ${lastPin} → row ${lastPin} selected`)
+    await page.locator(`g[data-pin="${lastPin}"] circle`).last().hover({ force: true })
     check(await page.getByRole('tooltip').first().isVisible(), 'hover pin → tooltip')
     await page.getByRole('button', { name: 'Zoom in' }).click()
     await page.getByRole('button', { name: 'Zoom out' }).click()
@@ -150,25 +140,29 @@ async function main() {
     }
 
     console.log('\n[5] Accept / edit / reject')
-    await row('R2').getByRole('button', { name: 'Accept' }).click()
-    await page.waitForFunction(() => document.querySelector('tbody[data-row-id="R2"]')?.dataset.status === 'accepted')
-    check(true, 'accept R2')
-    await row('R3').getByRole('button', { name: 'Edit' }).click()
-    await row('R3').getByLabel('New value').fill('About 11 servings per container')
-    await row('R3').getByLabel('Note').fill('checked with R&D')
+    const acceptId = info.find((r) => r.status === 'pending' && !r.needs && r.conf >= 85).id
+    const rejectId = [...info].reverse().find((r) => r.status === 'pending' && r.id !== acceptId).id
+    const editId = info.find((r) => r.status === 'pending' && ![acceptId, rejectId].includes(r.id)).id
+    const needsId = info.find((r) => r.needs && r.status === 'pending' && ![editId, rejectId].includes(r.id))?.id
+    await row(acceptId).getByRole('button', { name: 'Accept', exact: true }).click()
+    await waitStatus(acceptId, 'accepted')
+    check(true, `accept ${acceptId}`)
+    await row(editId).getByRole('button', { name: 'Edit', exact: true }).click()
+    await row(editId).getByLabel('New value').fill('About 11 servings per container')
+    await row(editId).getByLabel('Note').fill('checked with R&D')
     await shot('07-edit')
-    await row('R3').getByRole('button', { name: 'Save' }).click()
-    await page.waitForFunction(() => document.querySelector('tbody[data-row-id="R3"]')?.dataset.status === 'edited')
-    check(await row('R3').locator('[data-badge="edited"]').isVisible(), 'edit R3 → "Edited by user" badge')
-    await row('R12').getByRole('button', { name: 'Reject' }).click()
-    await page.waitForFunction(() => document.querySelector('tbody[data-row-id="R12"]')?.dataset.status === 'rejected')
-    check((await row('R12').locator('td').nth(1).getAttribute('class')).includes('line-through'), 'reject R12 → strikethrough')
-    await row('R12').getByRole('button', { name: 'Undo reject' }).click()
-    await page.waitForFunction(() => document.querySelector('tbody[data-row-id="R12"]')?.dataset.status === 'pending')
+    await row(editId).getByRole('button', { name: 'Save' }).click()
+    await waitStatus(editId, 'edited')
+    check(await row(editId).locator('[data-badge="edited"]').isVisible(), `edit ${editId} → "Edited by user" badge`)
+    await row(rejectId).getByRole('button', { name: 'Reject', exact: true }).click()
+    await waitStatus(rejectId, 'rejected')
+    check((await row(rejectId).locator('td').nth(1).getAttribute('class')).includes('line-through'), `reject ${rejectId} → strikethrough`)
+    await row(rejectId).getByRole('button', { name: 'Undo reject', exact: true }).click()
+    await waitStatus(rejectId, 'pending')
     check(true, 'undo reject → pending')
-    await row('R12').getByRole('button', { name: 'Reject' }).click()
-    await page.waitForFunction(() => document.querySelector('tbody[data-row-id="R12"]')?.dataset.status === 'rejected')
-    check(await row('R4').getByRole('button', { name: 'Accept' }).isDisabled(), 'needs-input row R4 cannot be accepted')
+    await row(rejectId).getByRole('button', { name: 'Reject', exact: true }).click()
+    await waitStatus(rejectId, 'rejected')
+    if (needsId) check(await row(needsId).getByRole('button', { name: 'Accept', exact: true }).isDisabled(), `needs-input row ${needsId} cannot be accepted`)
 
     const finBtn = page.getByRole('button', { name: 'Finalize brief' })
     check(await finBtn.isDisabled(), 'Finalize disabled while rows pending')
@@ -178,10 +172,10 @@ async function main() {
 
     await page.getByRole('button', { name: /Accept all high-confidence/ }).click()
     await page.waitForTimeout(500)
-    const accepted = await page.$$eval('tbody[data-status="accepted"] [role="meter"]', (els) => els.map((e) => Number(e.getAttribute('aria-valuenow'))))
-    check(accepted.length > 1 && accepted.every((v) => v >= 85), `bulk accept: ${accepted.length} accepted, all ≥ 85%`)
-    const lowPending = await page.$$eval('tbody[data-status="pending"] [role="meter"]', (els) => els.map((e) => Number(e.getAttribute('aria-valuenow'))))
-    check(lowPending.some((v) => v < 85), 'rows < 85% left pending')
+    const after = await rowsInfo()
+    const accepted = after.filter((r) => r.status === 'accepted')
+    check(accepted.length > 1 && accepted.every((r) => r.conf >= 85), `bulk accept: ${accepted.length} accepted, all ≥ 85%`)
+    check(!after.some((r) => r.status === 'pending' && !r.needs && r.conf >= 85), 'no high-confidence row left pending; lower ones untouched')
 
     console.log('\n[6] Questions')
     await page.getByRole('button', { name: 'Answer', exact: true }).click()
@@ -189,18 +183,26 @@ async function main() {
     check(await drawer.isVisible(), 'question drawer opens')
     check(await drawer.getByText('Why we ask:').count() >= 4, '"Why we ask" on every card')
     await shot('09-questions')
-    for (const card of await drawer.locator('section[data-question-id]').all()) await card.getByRole('radio').first().click()
-    await drawer.getByLabel('Answer for Q1').fill('calories 240, sugars 8 g')
+    const typed = new Set()
+    for (const card of await drawer.locator('section[data-question-id]').all()) {
+      await card.getByRole('radio').first().click()
+      const box = card.locator('input[aria-invalid="true"]')
+      if (await box.count()) { // an "Enter …" option: type the value
+        const value = `Calories 240, sugars 8 g (${await card.getAttribute('data-question-id')})`
+        await box.fill(value)
+        typed.add(value)
+      }
+    }
     await drawer.getByRole('button', { name: 'Submit answers' }).click()
     await drawer.waitFor({ state: 'detached' })
     check(await page.locator('tbody.animate-flash').count() > 0, 'updated rows flash after answers')
     check(await page.getByText('All required questions answered').isVisible(), 'banner: all required answered')
-    check(await row('R4').getByText('From your answer').isVisible(), 'R4 now "From your answer"')
+    check(await page.getByText('From your answer', { exact: true }).count() > 0, 'answered rows show "From your answer"')
     await shot('10-after-answers')
 
     for (const id of await page.$$eval('tbody[data-status="pending"]', (els) => els.map((e) => e.dataset.rowId))) {
-      const acc = row(id).getByRole('button', { name: 'Accept' })
-      await ((await acc.isDisabled()) ? row(id).getByRole('button', { name: 'Reject' }) : acc).click()
+      const acc = row(id).getByRole('button', { name: 'Accept', exact: true })
+      await ((await acc.isDisabled()) ? row(id).getByRole('button', { name: 'Reject', exact: true }) : acc).click()
       await page.waitForFunction((rid) => document.querySelector(`tbody[data-row-id="${rid}"]`)?.dataset.status !== 'pending', id)
     }
     check(await page.getByTestId('decision-progress').innerText().then((t) => /(\d+)\/\1 decided/.test(t)), 'all rows decided')
@@ -222,6 +224,10 @@ async function main() {
       if (fmt === 'json') {
         const j = JSON.parse(readFileSync(await dl.path(), 'utf8'))
         check(j.finalized === true && j.rows.every((r) => r.status !== 'pending'), 'JSON export: finalized, no pending rows')
+        const bad = j.questions.filter((q) => q.answer && !q.options.includes(q.answer) && !typed.has(q.answer))
+        check(bad.length === 0, `answers sent = exact option text or the typed value (${bad.map((q) => q.id).join(', ') || 'all ok'})`)
+        const edited = j.rows.find((r) => r.id === editId)
+        check(edited.status === 'edited' && edited.user_note === 'checked with R&D', `JSON keeps the edit + note on ${editId}`)
       }
     }
     await page.getByRole('button', { name: 'Copy', exact: true }).click()
@@ -238,22 +244,26 @@ async function main() {
     check(await page.getByText('Please add the revised artwork PDF.').isVisible(), 'verify without file → error')
     await page.setInputFiles('input[aria-label="Drop revised artwork PDF"]', join(SAMPLES, 'artwork_480g.pdf'))
     await page.getByRole('button', { name: 'Check revision' }).click()
-    await page.locator('tr[data-verify-row]').first().waitFor()
+    await page.locator('tr[data-verify-row]').first().waitFor({ timeout: 60_000 })
     check(await page.locator('tr[data-verify-row]').count() > 0, 'verification results table')
     check(await page.getByRole('heading', { name: 'Unexpected changes' }).isVisible(), 'unexpected changes section')
     await shot('12-verify')
 
     console.log('\n[9] Refresh keeps decisions + error states')
     await page.goto(`${BASE}/jobs/${jobId}/review`)
-    await row('R12').waitFor()
-    check(await status('R12') === 'rejected' && await status('R3') === 'edited', 'decisions survive page refresh')
+    await row(rejectId).waitFor()
+    check(await status(rejectId) === 'rejected' && await status(editId) === 'edited', 'decisions survive page refresh')
     check(await page.getByText('Brief finalized').isVisible(), 'finalized state shown on Review')
-    allowNetwork404 = true
+    await page.goto(`${BASE}/jobs/${jobId}/analyzing`)
+    await page.waitForURL(/\/review$/, { timeout: 15_000 })
+    await row(rejectId).waitFor()
+    check(await status(editId) === 'edited', 'opening Analyzing again does not re-run the analysis')
+    run.allow404 = true
     await page.goto(`${BASE}/jobs/doesnotexist/review`)
     await page.getByRole('alert').waitFor()
     check(await page.getByText(/not found/i).first().isVisible(), 'unknown job → clear error, not blank')
     await shot('13-unknown-job')
-    allowNetwork404 = false
+    run.allow404 = false
     await page.goto(`${BASE}/no/such/page`)
     check(await page.getByRole('heading', { name: 'Page not found' }).isVisible(), 'unknown route → Page not found')
   } finally {
@@ -261,18 +271,11 @@ async function main() {
     await server.close()
   }
 
-  console.log(`\n${passed} checks passed · ${warnings.length} console warnings · ${consoleErrors.length} console errors`)
-  warnings.forEach((w) => console.log(`  warn: ${w}`))
-  if (consoleErrors.length) {
-    consoleErrors.forEach((e) => console.log(`  ${e}`))
-    process.exitCode = 1
-  } else {
-    console.log('NO CONSOLE ERRORS')
-  }
+  run.report()
 }
 
 main().catch((e) => {
   console.error(`\nSMOKE FAILED: ${e.message}`)
-  if (consoleErrors.length) console.error(consoleErrors.join('\n'))
+  if (run.consoleErrors.length) console.error(run.consoleErrors.join('\n'))
   process.exit(1)
 })

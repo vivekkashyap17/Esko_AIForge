@@ -7,7 +7,7 @@ import { readBlobText } from './utils/download'
 
 export const USE_MOCKS = import.meta.env.VITE_USE_MOCKS === '1'
 
-const http = axios.create({ baseURL: '/api', timeout: 60_000 })
+export const http = axios.create({ baseURL: '/api', timeout: 60_000 }) // exported for tests (fake adapter)
 http.interceptors.response.use((r) => r, (e) => Promise.reject(toApiError(e)))
 
 function filenameFrom(disposition, fallback) {
@@ -29,6 +29,9 @@ export const realApi = {
   },
 
   startDemo: async () => (await http.post('/demo')).data,
+
+  /** { ok, mock_ai, llm_provider, llm_key } — the Upload page warns when no AI key is set. */
+  health: async () => (await http.get('/health', { timeout: 5_000 })).data,
 
   // Analysis is synchronous on the backend (≤ 90 s target), so allow a long timeout.
   analyze: async (jobId) => (await http.post(`/jobs/${jobId}/analyze`, null, { timeout: 180_000 })).data,

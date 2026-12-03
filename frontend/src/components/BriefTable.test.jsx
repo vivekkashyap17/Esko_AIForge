@@ -2,6 +2,7 @@ import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import BriefTable from './BriefTable'
 import brief from '../mocks/brief.json'
+import demo from '../test/fixtures/demo_brief.json'
 import { COPY } from '../utils/labels'
 
 const rows = () => JSON.parse(JSON.stringify(brief.rows))
@@ -107,5 +108,68 @@ describe('BriefTable', () => {
   it('no rows → the empty-state wording from DESIGN.md', () => {
     setup({ rows: [] })
     expect(screen.getByText(COPY.empty)).toBeInTheDocument()
+  })
+})
+
+// Same callbacks on the REAL P5 brief (/api/demo, MOCK_AI=1): 9 rows, 11 questions.
+describe('BriefTable on the real P5 brief', () => {
+  const realRows = () => JSON.parse(JSON.stringify(demo.rows))
+  function setupReal(props = {}) {
+    const handlers = { onAccept: vi.fn(), onReject: vi.fn(), onEdit: vi.fn(), onReset: vi.fn(), onSelect: vi.fn(), onOpenQuestion: vi.fn() }
+    render(<BriefTable rows={realRows()} questions={demo.questions} {...handlers} {...props} />)
+    return handlers
+  }
+
+  it('renders every real row; accept / reject / edit call back with the row id', async () => {
+    const h = setupReal()
+    expect(document.querySelectorAll('tbody[data-row-id]')).toHaveLength(demo.rows.length)
+    await userEvent.click(within(rowEl('R1')).getByRole('button', { name: 'Accept' }))
+    expect(h.onAccept).toHaveBeenCalledWith('R1')
+    await userEvent.click(within(rowEl('R9')).getByRole('button', { name: 'Reject' }))
+    expect(h.onReject).toHaveBeenCalledWith('R9')
+    await userEvent.click(within(rowEl('R4')).getByRole('button', { name: 'Edit' }))
+    await userEvent.type(within(rowEl('R4')).getByLabelText('New value'), '!')
+    await userEvent.click(within(rowEl('R4')).getByRole('button', { name: 'Save' }))
+    expect(h.onEdit).toHaveBeenCalledWith('R4', { new_value: 'Berry good mornings start with a splash of crunch!', user_note: undefined })
+  })
+
+  it('needs-input row points to its first OPEN question', async () => {
+    const h = setupReal()
+    expect(within(rowEl('R6')).getByRole('button', { name: 'Accept' })).toBeDisabled()
+    await userEvent.click(within(rowEl('R6')).getByTestId('needs-input'))
+    expect(h.onOpenQuestion).toHaveBeenCalledWith('Q7')
+  })
+
+  it('needs-input row whose questions are all answered opens the editor instead (no dead-end link)', async () => {
+    const qs = JSON.parse(JSON.stringify(demo.questions))
+    qs.find((q) => q.id === 'Q5').answer = 'Keep the claim'
+    qs.find((q) => q.id === 'Q11').answer = 'Email (date syrup)'
+    const h = setupReal({ questions: qs })
+    const cell = within(rowEl('R9')).getByTestId('needs-input')
+    expect(cell).toHaveTextContent('Question answered.')
+    await userEvent.click(cell)
+    expect(h.onOpenQuestion).not.toHaveBeenCalled()
+    expect(within(rowEl('R9')).getByLabelText('New value')).toBeInTheDocument()
+  })
+
+  it('backend markers render as tags: [EMPTY PLACEHOLDER], [REMOVE]', () => {
+    const data = realRows()
+    data.find((r) => r.id === 'R9').new_value = '[REMOVE]'
+    data.find((r) => r.id === 'R9').needs_input = false
+    setupReal({ rows: data })
+    const r5 = rowEl('R5').querySelector('[data-value-tag]')
+    expect(r5).toHaveTextContent('EMPTY PLACEHOLDER')
+    expect(within(rowEl('R5')).getByText(/barcode pending – keep size and quiet zone/)).toBeInTheDocument()
+    expect(rowEl('R9').querySelector('[data-value-tag="REMOVE"]')).not.toBeNull()
+    expect(within(rowEl('R9')).getByText('remove this text from the artwork')).toBeInTheDocument()
+  })
+
+  it('evidence popover shows the email sentence and both net-weight rules for R1', async () => {
+    setupReal()
+    await userEvent.click(within(rowEl('R1')).getByTestId('source-button'))
+    const pop = screen.getByRole('dialog', { name: 'Evidence for R1' })
+    expect(pop.querySelector('mark')).not.toBeNull()
+    expect(pop.querySelectorAll('[data-evidence="rule"]')).toHaveLength(2)
+    expect(within(pop).getByText(/NET WT 21.2 OZ \(1 LB 5.2 OZ\) 600g/)).toBeInTheDocument()
   })
 })

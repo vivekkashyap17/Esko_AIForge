@@ -5,7 +5,7 @@ import { Check, Pencil, X } from 'lucide-react'
 import Badge from './Badge'
 import ConfidenceBar from './ConfidenceBar'
 import RowEditor from './RowEditor'
-import { needsInput, questionForRow } from '../utils/briefUtils'
+import { needsInput, openQuestionForRow, splitValueTag } from '../utils/briefUtils'
 import { COPY } from '../utils/labels'
 
 export default function BriefRowView({
@@ -16,7 +16,7 @@ export default function BriefRowView({
   const decidedOk = row.status === 'accepted' || row.status === 'edited'
   const missing = needsInput(row)
   const strike = rejected ? 'text-slate-400 line-through' : ''
-  const q = questionForRow(row, questions)
+  const q = openQuestionForRow(row, questions)
   const stop = (fn) => (e) => { e.stopPropagation(); fn() }
 
   return (
@@ -39,7 +39,8 @@ export default function BriefRowView({
           {row.verified_on_artwork === false && <div className="mt-1"><Badge type="not_found" /></div>}
         </td>
         <td className="px-2 pt-1.5 align-top">
-          <NewValue row={row} missing={missing} rejected={rejected} strike={strike} question={q} onOpenQuestion={onOpenQuestion} />
+          <NewValue row={row} missing={missing} rejected={rejected} strike={strike} question={q} readOnly={readOnly}
+            onOpenQuestion={onOpenQuestion} onStartEdit={() => onStartEdit(row.id)} />
         </td>
         <td className={`px-2 pt-1.5 align-top text-slate-600 ${strike}`}>{row.location_text}</td>
       </tr>
@@ -111,31 +112,47 @@ export function displayRef(row) {
   return row.status === 'edited' ? row.source_ref.replace(/\s*·\s*edited by user$/i, '') : row.source_ref
 }
 
-function NewValue({ row, missing, rejected, strike, question, onOpenQuestion }) {
+// Needs-input cell: points to the open question; once its questions are answered and the value
+// is still unknown (e.g. "Keep the claim"), it opens the editor instead of a dead-end link.
+function NewValue({ row, missing, rejected, strike, question, readOnly, onOpenQuestion, onStartEdit }) {
   if (missing && !rejected) {
-    const label = question ? `${COPY.needsInput} → ${question.id}` : COPY.needsInput
+    const cls = 'block w-full rounded-md bg-need-bg px-2 py-1 text-left text-xs font-medium text-need-fg hover:ring-1 hover:ring-need-fg disabled:hover:ring-0'
     return (
       <div className="space-y-1">
-        {row.new_value != null && <span className="break-words">{row.new_value}</span>}
+        {row.new_value != null && <TaggedValue value={row.new_value} />}
         {question ? (
-          <button type="button" data-testid="needs-input"
-            onClick={(e) => { e.stopPropagation(); onOpenQuestion(question.id) }}
-            className="block w-full rounded-md bg-need-bg px-2 py-1 text-left text-xs font-medium text-need-fg hover:ring-1 hover:ring-need-fg">
-            {label}
+          <button type="button" data-testid="needs-input" className={cls}
+            onClick={(e) => { e.stopPropagation(); onOpenQuestion(question.id) }}>
+            {`${COPY.needsInput} → ${question.id}`}
           </button>
         ) : (
-          <span data-testid="needs-input" className="block rounded-md bg-need-bg px-2 py-1 text-xs font-medium text-need-fg">
-            {label}<span className="block font-normal">Use ✎ Edit to add the value.</span>
-          </span>
+          <button type="button" data-testid="needs-input" className={cls} disabled={readOnly}
+            onClick={(e) => { e.stopPropagation(); onStartEdit() }}>
+            {COPY.needsInput}<span className="block font-normal">{row.question_ids?.length ? 'Question answered. ' : ''}Click to type the value, or reject the row.</span>
+          </button>
         )}
       </div>
     )
   }
   return (
     <div>
-      <span className={`break-words font-medium text-slate-900 ${strike}`}>{row.new_value ?? '—'}</span>
+      <span className={`break-words font-medium text-slate-900 ${strike}`}>{row.new_value == null ? '—' : <TaggedValue value={row.new_value} />}</span>
       {row.user_note && <p className="mt-0.5 text-xs italic text-slate-500">Note: {row.user_note}</p>}
     </div>
+  )
+}
+
+const TAG_TONES = { REMOVE: 'bg-bad-bg text-bad-fg', ADD: 'bg-brand/10 text-brand' }
+
+/** "[REMOVE]", "[EMPTY PLACEHOLDER] …", "[TBD – value pending]" → small tag + the rest of the text. */
+export function TaggedValue({ value }) {
+  const { tag, text } = splitValueTag(value)
+  if (!tag) return value
+  return (
+    <>
+      <span data-value-tag={tag} className={`mr-1 inline-block rounded px-1 py-px align-[1px] text-[10px] font-semibold uppercase tracking-wide ${TAG_TONES[tag] ?? 'bg-need-bg text-need-fg'}`}>{tag}</span>
+      {text || (tag === 'REMOVE' ? <span className="font-normal italic text-slate-500">remove this text from the artwork</span> : null)}
+    </>
   )
 }
 

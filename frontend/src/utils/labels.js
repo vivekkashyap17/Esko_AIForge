@@ -5,6 +5,7 @@ export const COPY = {
   needsInput: 'Needs your input',
   notFound: 'Not found on artwork — please check',
   empty: 'No changes found. Check the email text.',
+  emptyAfterFailure: 'No rows, because part of the analysis failed (see the red banner above). Fix the problem, then upload the files again.',
   finalizeDisabled: 'Answer all required questions and accept or reject every row first.',
   edited: 'Edited by user',
 }
