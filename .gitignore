@@ -227,3 +227,4 @@ backend/data/
 node_modules/
 frontend/dist/
 .vite/
+backend/.venv-win/
