@@ -17,7 +17,7 @@ from rapidfuzz import fuzz
 from ..config import get_settings
 from ..parsing.search import find_occurrences, normalize
 from ..rules.units import parse_net_weight_g
-from ..schemas import ArtworkModel, BriefRow, ChangeRequest, Question, SpecSheet
+from ..schemas import ArtworkModel, BriefRow, ChangeRequest, Evidence, Question, SpecSheet
 from .llm_client import LLMError, call_json, load_prompt
 from .llm_models import ExtraQuestion
 from .textutil import WEIGHT, has_word
@@ -38,6 +38,7 @@ OPT_IGNORE, OPT_ADD_NEW, OPT_SHOW_ME = "Ignore", "Add as new element", "Show me 
 OPT_SAME_PCT_PREFIX = "Same as before"
 OPT_NO_PCT = "Remove the percentage"
 TBD_VALUE = "[TBD – value pending]"
+NO_CHANGE_VALUE = "[NO CHANGE] keep as is"      # an answer said: this element stays exactly as it is
 
 ANIMAL = ("honey", "milk", "egg", "eggs", "gelatin", "gelatine", "butter", "cream", "whey", "casein", "lactose",
           "beeswax", "fish", "meat", "lard", "yogurt", "yoghurt", "cheese", "carmine", "anchovy")
@@ -120,8 +121,14 @@ def _weight_qs(qs: _Qs, ch: ChangeRequest, email: str) -> None:
             seen.setdefault(g, m.group(0))
     if len(seen) > 1:
         vals = list(seen.values())
-        qs.add("conflict", f"The email gives different new weights: {', '.join(vals)}. Which is correct?",
-               "Two different values for the same thing; we will not pick one.", vals, rows)
+        q = qs.add("conflict", f"The email gives different new weights: {', '.join(vals)}. Which is correct?",
+                   "Two different values for the same thing; we will not pick one.", vals, rows)
+        for r in rows:          # BUG-07: don't show one of the conflicting values as a fact
+            if r.new_value is not None:
+                r.evidence.append(Evidence(kind="rule", ref="rule:conflict",
+                                           text=f"Value '{r.new_value}' removed: the email gives conflicting "
+                                                f"weights ({', '.join(vals)}). See {q.id}."))
+            r.new_value, r.needs_input, r.confidence = None, True, min(r.confidence, 0.5)
     for r in qs.of(lambda r: r.element_type == "servings" and r.needs_input):
         cands = [m for e in r.evidence if e.ref == "rule:servings_candidates" for m in re.findall(r"→ '([^']+)'", e.text)]
         cands = list(dict.fromkeys(cands))
@@ -158,12 +165,14 @@ def _spec_qs(qs: _Qs, changes: list[ChangeRequest], spec: SpecSheet) -> None:
             if sg and ng and sg != ng:
                 qs.add("conflict", f"Spec sheet says {f['net_weight']}, email says {ch.new_value}. Which is correct?",
                        "The spec sheet and the email disagree; the spec sheet may need an update.",
-                       [ch.new_value, f["net_weight"]], qs.of(_for(ch)))
+                       [ch.new_value, f["net_weight"]],      # only the weight rows (BUG-01: never servings)
+                       qs.of(lambda r, c=ch: r.related_change_id == c.id and r.element_type == "net_weight"))
         old = ch.old_value if ch.element_type == "ingredients" else None
         if old and f.get("ingredients") and has_word(f["ingredients"], old) and ch.new_value:
             qs.add("conflict", f"Spec sheet ingredients still list {old}, email says {ch.new_value}. Which is correct?",
                    "The spec sheet and the email disagree; the spec sheet may need an update.",
-                   [f"Email ({ch.new_value})", f"Spec sheet ({old})"], qs.of(_for(ch)))
+                   [f"Email ({ch.new_value})", f"Spec sheet ({old})"],
+                   qs.of(lambda r, c=ch: r.related_change_id == c.id and r.element_type == "ingredients"))
 
 
 def _not_found_qs(qs: _Qs, changes: list[ChangeRequest], artwork: ArtworkModel) -> None:

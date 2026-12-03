@@ -25,19 +25,22 @@ from . import conflicts as C
 
 NOTE_ONLY_MARKERS = {C.OPT_SAME_POSITION, C.OPT_SAME_CARTON, C.OPT_WAIT_GS1}   # question types: answer = a note
 NOTE_ANSWERS = {C.OPT_SAME_POSITION, C.OPT_SAME_CARTON, C.OPT_NEW_CARTON, C.OPT_NOT_SURE, C.OPT_NO, C.OPT_ASK_REG,
-                C.OPT_YES, C.OPT_WAIT_GS1, C.OPT_SHOW_ME, C.OPT_KEEP_CLAIM, C.OPT_ENTER_VALUES, C.OPT_NEW_ORDER,
+                C.OPT_YES, C.OPT_WAIT_GS1, C.OPT_SHOW_ME, C.OPT_ENTER_VALUES, C.OPT_NEW_ORDER,
                 C.OPT_ADD_NEW, C.OPT_NO_PCT, "Enter value"}
 _PCT = re.compile(r"(\d+(?:[.,]\d+)?\s*%)")
+_COUNT = re.compile(r"^\s*(about\s+)?\d+(?:[.,]\d+)?(\s+servings?\b.*)?\s*$", re.I)
 
 
-def _value_for(row: BriefRow, q: Question, ans: str) -> str | None:
+def _value_for(row: BriefRow, ans: str) -> str | None:
     """The new_value an answer gives this row, or None if the answer is only a note."""
-    if ans == C.OPT_KEEP_VALUES:
-        return row.current_value or C.TBD_VALUE
+    if ans == C.OPT_KEEP_VALUES:                    # BUG-04: "no change", not "Calories 166 → Calories 166"
+        return C.NO_CHANGE_VALUE
     if ans == C.OPT_TBD:
         return C.TBD_VALUE
     if ans == C.OPT_REMOVE_CLAIM:
         return "[REMOVE]"
+    if ans == C.OPT_KEEP_CLAIM:                     # BUG-02: resolves the row as "no change"
+        return C.NO_CHANGE_VALUE
     if ans in NOTE_ANSWERS or ans.startswith("Email (") or ans.startswith("Spec sheet ("):
         return None
     if row.element_type == "ingredients":
@@ -50,11 +53,16 @@ def _value_for(row: BriefRow, q: Question, ans: str) -> str | None:
         g = parse_net_weight_g(ans)
         if g:
             return format_like(g, row.current_value, parse_net_weight_g(row.current_value))
-    if row.element_type == "servings" and row.current_value and re.search(r"\d", ans):
+    if row.element_type == "servings":
+        # BUG-01: only a servings COUNT ("About 7", "10") may fill this row, never a weight like "600 g"
+        m = _COUNT.match(ans)
+        if not (m and row.current_value):
+            return None
         try:
-            return replace_servings_count(row.current_value, ans)
+            count = ans if m.group(2) is None else ans[:m.start(2)]      # "About 7 servings" → "About 7"
+            return replace_servings_count(row.current_value, count.strip())
         except Exception:
-            return ans
+            return None
     return ans
 
 
@@ -63,6 +71,12 @@ def _note(row: BriefRow, q: Question, ans: str) -> None:
 
 
 def _fill(row: BriefRow, q: Question, value: str, ans: str) -> None:
+    if row.status in ("accepted", "edited") and value != row.new_value:
+        # BUG-08: the user approved a different value → they must review the new one
+        row.evidence.append(Evidence(kind="user_answer", ref=q.id,
+                                     text=f"Value changed by the {q.id} answer after you approved "
+                                          f"'{row.new_value}'. Please review it again."))
+        row.status = "pending"
     row.new_value = value
     row.needs_input = False
     row.source_type = "user_answer"
@@ -105,9 +119,10 @@ def apply_answers(brief: Brief, answers: list[AnswerItem]) -> Brief:
                 r.status = "rejected"
                 _note(r, q, ans)
                 continue
-            value = None if note_only else _value_for(r, q, ans)
-            if value is None:
+            value = None if note_only else _value_for(r, ans)
+            if value is None or value == r.new_value:      # BUG-03: a confirmation keeps the row's source
                 _note(r, q, ans)
+                r.needs_input = r.new_value is None
             else:
                 _fill(r, q, value, ans)
     return out
