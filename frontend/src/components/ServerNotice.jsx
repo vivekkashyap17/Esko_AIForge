@@ -6,7 +6,8 @@ import { api } from '../api'
 import { errorMessage } from '../utils/errors'
 
 export const NO_KEY_HINT = 'No AI key on the server, so only rule-based rows will be found (the brief may be almost empty). '
-  + 'Add ANTHROPIC_API_KEY (or LLM_PROVIDER=gemini + GEMINI_API_KEY) to .env and restart the backend.'
+  + 'Add ANTHROPIC_API_KEY (or LLM_PROVIDER=gemini + GEMINI_API_KEY + GEMINI_MODEL) to .env and restart the backend, '
+  + 'or set MOCK_AI=1 in .env to run the sample demo offline.'
 export const MOCK_AI_HINT = 'Offline AI mode (MOCK_AI=1): the AI steps use saved test answers, not a live model.'
 
 /** Pure: which notice to show for a health result or error (null = none). */

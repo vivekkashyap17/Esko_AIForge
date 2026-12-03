@@ -56,6 +56,18 @@ def test_impact_flags_added_sugar_claim(art):
     assert r.source_type == "inferred" and r.new_value is None and r.needs_input and "C1" in r.reason
 
 
+def test_impact_rules_also_run_with_a_real_llm(art, monkeypatch, tmp_path):
+    """BUG-22: with a real LLM the 'NO ADDED SUGAR' claim row (A7) depended on the model; Gemini Flash-Lite
+    returned [] in 4 of 4 demo runs. The deterministic checks now run in both modes; the LLM only adds."""
+    monkeypatch.setenv("MOCK_AI", "0")
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "k")
+    monkeypatch.setenv("LLM_PROVIDER", "anthropic")
+    monkeypatch.setenv("DATA_DIR", str(tmp_path))
+    monkeypatch.setattr(llm_client, "_call_provider", lambda *a: "[]")
+    rows = infer_impacts([_ch()], art, [])
+    assert [r.current_value for r in rows] == ["NO ADDED SUGAR"] and rows[0].needs_input
+
+
 def test_impact_skips_covered_and_empty(art):
     first = infer_impacts([_ch()], art, [])
     assert infer_impacts([_ch()], art, first) == []
@@ -72,8 +84,9 @@ def test_impact_llm_ids_and_numbers_are_checked(art, monkeypatch, tmp_path):
              f'{{"element_id":"{claim.id}","change_id":"C9","reason":"x"}},'
              f'{{"element_id":"{claim.id}","change_id":"C1","reason":"because C1","new_value":"GMO FREE 99%"}}]')
     monkeypatch.setattr(llm_client, "_call_provider", lambda *a: reply)
-    [r] = infer_impacts([_ch()], art, [])
-    assert r.current_value == "GMO FREE" and r.new_value is None      # invented 99 dropped
+    rows = infer_impacts([_ch()], art, [])
+    assert [x.current_value for x in rows] == ["NO ADDED SUGAR", "GMO FREE"]   # rule row (BUG-22), then the LLM's
+    assert rows[1].new_value is None                                            # invented 99 dropped
 
 
 # ---------- vision ----------

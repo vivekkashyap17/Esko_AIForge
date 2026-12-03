@@ -54,7 +54,10 @@ def _overlap(a, b) -> bool:
 
 def _same_target(a: BriefRow, b: BriefRow) -> bool:
     if a.element_type != b.element_type:
-        return False
+        # Same change in the same place is one row even when the labels differ (BUG-21: the LLM called the
+        # tagline 'marketing_copy' in the email and 'tagline' on the artwork → duplicate row).
+        return bool(a.related_change_id and a.related_change_id == b.related_change_id and a.bboxes and b.bboxes
+                    and any(_overlap(x, y) for x in a.bboxes for y in b.bboxes))
     if a.source_type == b.source_type == "email" and a.related_change_id != b.related_change_id:
         return False                     # two requested edits inside one element (oil + honey)
     if a.bboxes and b.bboxes:

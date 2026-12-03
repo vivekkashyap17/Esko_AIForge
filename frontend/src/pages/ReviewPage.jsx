@@ -107,7 +107,11 @@ function Review({ job, jobId }) {
       <section aria-label="Brief" className="flex min-h-0 flex-col bg-slate-50">
         <div className="space-y-2 px-4 pb-2 pt-3">
           <QuestionsBanner questions={brief.questions} onOpen={openQuestions} />
-          <WarningsBanner warnings={brief.warnings} />
+          <WarningsBanner
+            warnings={brief.warnings}
+            decided={brief.rows.filter((r) => r.status !== 'pending').length}
+            onRerun={readOnly ? null : () => navigate(`/jobs/${jobId}/analyzing?again=1`)}
+          />
           {actionError && (
             <p role="alert" className="flex items-center gap-2 rounded-card border border-bad-fg/30 bg-bad-bg px-3 py-1.5 text-[13px] text-bad-fg">
               <CircleAlert size={15} aria-hidden /> {actionError}

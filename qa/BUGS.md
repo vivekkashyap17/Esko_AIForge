@@ -6,6 +6,11 @@ Owner of this file: **Vivek** (only Vivek edits it). Fixers: follow the TEST.md 
 - **P7 (Dec 3 2026, commit `08654ff`):** BUG-01 … BUG-09 found.
 - **P8 re-test (Dec 4 2026, commit `3cf6fe3` + Vivek's P8 frontend changes):** all 9 are CLOSED. The P8 round found 7 new bugs:
   BUG-10 … BUG-16, all P2-minor. The 2 frontend ones (BUG-10, BUG-15) are fixed and CLOSED; the other 5 are OPEN.
+- **P8 run check (Dec 4, Vivek's machine):** the app would not start → BUG-17 (P0, mine, fixed, CLOSED) and BUG-18 (P2, OPEN).
+- **P8 real-AI run (Dec 4, Gemini `gemini-3.5-flash-lite`, first real-model run of the project):** BUG-19 … BUG-26 found.
+  With Vivek's go-ahead ("fix all now") Claude fixed them in the owners' files, failing test first, and they are CLOSED.
+  **Owners: please review the diffs in your files** (commit commands are split per owner).
+  **Totals: 20 CLOSED, 6 OPEN (all P2-minor).**
 - Backend run with `MOCK_AI=1`. Every bug was reproduced through the API (`qa/qa_api_checks.py`, check id in the table)
   and/or in Chrome (`npm run qa:ui`). P7 "before" screenshots are in git history: `git show 984ddf2:qa/img/<file>`.
 
@@ -27,14 +32,26 @@ A fixed bug turns its check from `FAIL BUG-xx` to `PASS`.
 | BUG-10 | P2-minor | Vivek | The new "[NO CHANGE] keep as is" value shows an amber "waiting for input" tag | vitest, qa:ui | CLOSED |
 | BUG-11 | P2-minor | Narayan (cc Suchismita) | "[NO CHANGE]" rows are still listed and counted as changes for the agency (email, PDF, red pins) | P8a | OPEN |
 | BUG-12 | P2-minor | Narayan | Agency email DECISIONS block repeats row values and lists internal spec-sheet questions | P8b | OPEN |
-| BUG-13 | P2-minor | Rahul | Verify says "can't verify" for "keep as is" rows instead of checking they are unchanged | P8c | OPEN |
+| BUG-13 | P2-minor | Rahul | Verify says "can't verify" for "keep as is" and "[REMOVE]" rows instead of checking the old text (unchanged / gone) | P8c | OPEN |
 | BUG-14 | P2-minor | Rahul | The API accepts a blank new value and accepting a row that still needs input; finalize lets both through | P8d | OPEN |
 | BUG-15 | P2-minor | Vivek | Clearing a row's note in the editor did not remove the note | vitest | CLOSED |
 | BUG-16 | P2-minor | Rahul (cc Narayan) | A broken .xlsx spec is accepted at upload; analysis then shows "parsing failed: ValueError: …" | P8e | OPEN |
+| BUG-17 | P0-blocker | Vivek | `npm run dev` quits with "Port 5173 is already in use" when another app holds 5173: the UI can't start | vitest | CLOSED |
+| BUG-18 | P2-minor | Rahul (`run.sh`), Ayush (README) | `run.sh` and README always say `http://localhost:5173`, even when Vite had to use 5174 | by hand | OPEN |
+| BUG-20 | P1-major | Suchismita | Busy / rate-limited AI provider (Gemini 503 on ~1 call in 4) is not retried → a step fails, brief empty or partial | pytest | CLOSED |
+| BUG-21 | P1-major | Rahul | Real AI: the tagline appears twice (R4 "tagline" + R7 "marketing_copy", same box, same change) | pytest, eval | CLOSED |
+| BUG-19 | P2-minor | Vivek | A failed AI step shows the raw provider error (`503 UNAVAILABLE. {'error': …}`) and there is no way to re-run | vitest | CLOSED |
+| BUG-22 | P2-minor | Suchismita | Real AI: the "NO ADDED SUGAR" claim row (A7) is missing: the check was left to the model, which never flagged it | pytest | CLOSED |
+| BUG-23 | P2-minor | Suchismita | Real AI: the new ingredient value is "Sunflower Oil Only" | pytest | CLOSED |
+| BUG-24 | P2-minor | Suchismita | Real AI, conflict.txt: 2 net-weight rows, duplicate questions and a wrong one ("480 g, 600 g. Which is correct?") | pytest | CLOSED |
+| BUG-25 | P2-minor | Suchismita | Real AI, missing_info.txt: the tagline gets "[REMOVE]" at 95 % (no question) although its new line comes later (D3) | pytest, D3 | CLOSED |
+| BUG-26 | P2-minor | Rahul | `.env.example` has no Gemini model name; the 2.5 models are closed to new keys → "GEMINI_MODEL is not set" | by hand | CLOSED |
 
 **Freeze (TEST.md §5):** after 18:00 Dec 3, only P0 fixes, with Rahul's OK. All open bugs are P2. Rahul decides, per bug,
 whether it is fixed before the recording (with his OK, like BUG-05/06) or set to WONTFIX for the submission. None of
-them changes the demo path's data. My own P2 fixes (BUG-09, 10, 15) need the same OK before they are pushed.
+them changes the demo path's data. My own fixes need the same OK before they are pushed: P2 BUG-09, 10, 15, and the
+P0 BUG-17 (without it the UI does not start on a machine where port 5173 is taken), and the real-AI fixes BUG-19 … 26
+(made in Suchismita's and Rahul's files with Vivek's go-ahead; owners should review).
 
 ---
 
@@ -187,6 +204,10 @@ Actual: `cannot_verify` with the note "No final text value to check (placeholder
 accidental edit to the Nutrition Facts would not be caught (qa/img/F1-verify.jpg, 4 "can't verify").
 Evidence: qa_api_checks P8c `'keep as is' rows → {'R7': 'cannot_verify', 'R8': 'cannot_verify'}`
 
+Also (found Dec 4, real-AI walk-through): a `[REMOVE]` row (Q5 "Remove the claim" → R9 'NO ADDED SUGAR') is "Can't verify"
+too, even with the old artwork where the text is still there. Same cause: `verify/diff.py` `_checkable()` skips every value
+starting with "[". Expected: `[REMOVE]` → applied if the old text is gone, not applied if it is still there.
+
 ## BUG-14  [P2-minor]   Status: OPEN
 Owner: Rahul        Area: `main.py` `patch_row` / `finalize`
 Steps (API only; the UI blocks both): 1) `PATCH /rows/R2 {"new_value": ""}` 2) `PATCH /rows/R6 {"status": "accepted"}` while R6
@@ -220,3 +241,109 @@ Evidence: qa_api_checks P8e
   This is expected offline. Re-check custom emails with a real model.
 - Suchismita's P8 note says `pypdf` is missing from `requirements.txt`. It is there (`backend/requirements.txt` line 16);
   her local venv was older.
+
+# Found in the P8 run check (Dec 4 2026, "I can't run anything")
+
+## BUG-17  [P0-blocker]   Status: CLOSED
+Owner: Vivek        Area: `frontend/vite.config.js`
+Steps: 1) have another app on port 5173 (on Vivek's machine: a Docker container serving "BhashaBridge" through nginx)
+2) `cd frontend && npm run dev` (or `./run.sh`)
+Expected: the UI starts.
+Actual: `error when starting dev server: Error: Port 5173 is already in use`. Vite quits, because the config had
+`strictPort: true`, so nothing runs. And `http://localhost:5173` opens the other app. The automated tests never saw this,
+because smoke/qa:ui start Vite on their own ports (5195/5196).
+Why P0: the demo cannot start at all on such a machine (TEST.md §5: "demo flow breaks").
+Fixed: Vivek, P8. `strictPort: false`: Vite moves to 5174, 5175, … and prints the real URL. Regression test
+`src/devServerPort.test.js`: it holds a port, then starts Vite with the project config and expects another port. It fails
+with the old setting (`Error: Port … is already in use`) and passes with the fix. Documented in `frontend/README.md`.
+**Re-test P8: PASS.** `npm run dev` → `Port 5173 is in use, trying another one… ➜ Local: http://localhost:5174/`.
+`./run.sh` also starts both parts. Chrome on :5174: demo → 9 rows, 9 pins, answers correct, 0 console errors.
+
+## BUG-18  [P2-minor]   Status: OPEN
+Owner: Rahul (`run.sh`, `run.bat`), Ayush (root `README.md`)
+Steps: same as BUG-17, after the fix, run `./run.sh`
+Expected: the start message points to the address the UI really uses.
+Actual: `run.sh` always prints `Frontend: http://localhost:5173`, and the README says to open 5173. Vite's own line
+below it says `Local: http://localhost:5174/`. Opening 5173 shows the other app, which looks like "RevBrief is broken".
+Suggested: print "Frontend: see the Vite 'Local:' line below (usually http://localhost:5173)", and add one line to the README.
+
+## Not a bug: empty brief after `cp .env.example .env`
+`.env.example` has `MOCK_AI=0` and no key. So a fresh `.env` gives "reading_email failed: … no API key for
+LLM_PROVIDER=anthropic" and an empty brief. That is the designed no-key behaviour, and the Upload page shows the amber
+"No AI key" notice. Fix on your machine: set `MOCK_AI=1` in `.env` (offline), or add a key, and restart the backend.
+
+# Found in the P8 real-AI run (Dec 4 2026, Gemini)
+
+First run of the project with a live model. Setup: `LLM_PROVIDER=gemini`, `GEMINI_MODEL=gemini-3.5-flash-lite`, `MOCK_AI=0`
+(Vivek's `GEMINI_API_KEY`). Model choice: `gemini-2.5-flash` / `2.5-pro` answer 404 "no longer available to new users";
+`gemini-3.5/3.6/3.7/3.8-flash` mostly answered 503 "high demand" (one answer took 35 s); `gemini-3.5-flash-lite` answered
+in ~1 s and is the model Google's 404 message recommends. Before the fixes: eval 100 % recall, but the issues below; 5 of 18
+calls in one session failed with 503. All fixes have a failing test first; the full suites were re-run after each one.
+
+## BUG-19  [P2-minor]   Status: CLOSED
+Owner: Vivek        Area: `frontend/src/components/WarningsBanner.jsx`, `utils/failures.js`, `pages/AnalyzingPage.jsx`
+Actual: a 503 in "Finding hidden impacts" showed `inferring failed: LLMUnavailable: gemini call failed: 503 UNAVAILABLE.
+{'error': {'code': 503, …}}` in red, and the only way out was a new upload.
+Fixed: plain words ("Finding hidden impacts didn't run: the AI service (gemini) was busy (HTTP 503).") with the raw text
+under "Technical details", and a **Run the analysis again** button (says how many decisions it clears; hidden for setup
+errors such as no key, where a re-run can't help). `?again=1` re-runs that job; the flag is removed from the URL.
+**Re-test: PASS.** vitest (failures.test.js + 4 page tests). Real backend: job with the 503 → button → 14 s → the missing
+step ran (10 rows, NO ADDED SUGAR row added), red banner gone, 0 console errors.
+
+## BUG-20  [P1-major]   Status: CLOSED
+Owner: Suchismita   Area: `backend/app/ai/llm_client.py`
+Actual: any provider exception became `LLMUnavailable` at once. One 503 in "reading_email" → empty brief (seen with
+missing_info.txt and in `smoke --live`).
+Fixed: 408/429/5xx and network errors are retried 3 times after 2 s, 5 s, 10 s (max 17 s per call); 400/401/404 fail at
+once. Tests: `test_ai_llm_client.py` (4 new). **Re-test: PASS.** 3 uncached demo runs: run 1 hit 3 × 503, all retried,
+brief complete in 52 s (< 90 s).
+
+## BUG-21  [P1-major]   Status: CLOSED
+Owner: Rahul        Area: `backend/app/pipeline.py` (`_same_target`)
+Actual: the email extractor called the tagline change `marketing_copy`, the artwork labeller `tagline`; `merge_rows` only
+merged rows of the same type, so the demo showed the tagline twice (eval: "Duplicate rows: R7"; 1 in 3 runs).
+Fixed: rows of the same change whose boxes overlap are one row, whatever the type label. A test checks that rows of one
+change in different places (weight + servings) and rows of other changes in the same box stay separate.
+**Re-test: PASS.** eval (real AI, no cache) "Duplicate rows: 0", 3/3 runs one tagline row.
+
+## BUG-22  [P2-minor]   Status: CLOSED
+Owner: Suchismita   Area: `backend/app/ai/impact.py`
+Actual: offline, a code rule adds the "NO ADDED SUGAR" claim row (date syrup is an added sugar). With a live model only
+the LLM was asked; Flash-Lite returned `[]` in 4 of 4 demo runs → A7 row missing.
+Fixed: the deterministic checks (`mocks.mock_impacts`: claims naming a removed ingredient, "no added sugar" + a syrup) now
+run in both modes; the LLM adds to them. **Re-test: PASS.** 3/3 real runs have the row; eval bonus K14 + K15.
+
+## BUG-23  [P2-minor]   Status: CLOSED
+Owner: Suchismita   Area: `backend/app/ai/email_extractor.py` + prompt
+Actual: "the oil is now sunflower oil only" → new value "Sunflower Oil Only" (would be printed in the ingredients list).
+Fixed: code drops a leading "only/just" and a trailing "only" from ingredient values (never from copy); prompt rule added.
+**Re-test: PASS.** All real runs: "Sunflower Oil".
+
+## BUG-24  [P2-minor]   Status: CLOSED
+Owner: Suchismita   Area: `backend/app/ai/email_extractor.py`
+Actual: conflict.txt (480 → 500 g, then "the new 600 g pack") → 2 net_weight changes → 2 weight rows, 2 carton and 2
+servings questions, and "The email gives different new weights: 480 g, 600 g" (480 g is the old weight).
+Fixed: the prompt rule "two values for the same thing → extract the first" is now enforced in code for net weight,
+servings and barcode; the conflict check still asks. **Re-test: PASS.** Real AI: 1 weight row (needs input, 50 %),
+"The email gives different new weights: 500 g, 600 g. Which is correct?" (D2).
+
+## BUG-25  [P2-minor]   Status: CLOSED
+Owner: Suchismita   Area: `backend/app/ai/email_extractor.py`
+Actual: missing_info.txt ("remove the line … as marketing is replacing it with a new line, which they will share later")
+→ Gemini said `remove` → R4 "[REMOVE]", 95 %, no question: the designer would delete the line. QA check D3 failed.
+Fixed: a "remove" whose email sentence says the text is being replaced is a replace; with no new copy → needs input
+and the question "What is the exact new text replacing …?". The whole sentence counts (Gemini's quote sometimes stops
+before "as marketing is replacing it"). **Re-test: PASS.** `qa_api_checks.py` on the real backend: D3 PASS.
+
+## BUG-26  [P2-minor]   Status: CLOSED
+Owner: Rahul        Area: `.env.example`
+Actual: `GEMINI_MODEL=` was empty ("put the current Gemini Flash/Pro model name"); the obvious names (2.5) are closed to new keys.
+Fixed: `GEMINI_MODEL=gemini-3.5-flash-lite` with a note. **Re-test: PASS** (parsed by python-dotenv; used for every run above).
+
+## Real-AI results after the fixes (Dec 4)
+- eval `--demo --min-recall 0.8`, no cache: recall **100 % (7/7)**, value accuracy 100 %, 0 false, 0 duplicate rows,
+  5/5 requested changes, KQ1–KQ9 asked. `pytest -m llm`: **5 passed** (was 3/5).
+- Upload → Review in Chrome: 32 s cold (52 s with 3 retries), **2.5 s** with the warm cache; same 11 rows on repeat runs.
+- `qa_api_checks.py`: 33 PASS, only the 5 known open bugs fail (same as offline). `smoke --live` 70, `qa:ui` 17, 0 console errors.
+- Uncached runs differ a little in the low-confidence AI rows (2 or 3 vegan-claim rows): expected from a live model.
+  The disk cache makes the recorded demo repeat exactly (TEST.md §7).

@@ -4,8 +4,10 @@ import { mockApi } from '../mockApi'
 import { ApiError, SERVER_DOWN } from '../utils/errors'
 
 describe('serverNotice (GET /api/health)', () => {
-  it('no key and no MOCK_AI → amber hint to add a key', () => {
+  it('no key and no MOCK_AI → amber hint to add a key, or to run offline with MOCK_AI=1', () => {
     expect(serverNotice({ ok: true, mock_ai: false, llm_key: false })).toEqual({ tone: 'warn', text: NO_KEY_HINT })
+    expect(NO_KEY_HINT).toMatch(/LLM_PROVIDER=gemini \+ GEMINI_API_KEY \+ GEMINI_MODEL/)
+    expect(NO_KEY_HINT).toMatch(/set MOCK_AI=1 in \.env to run the sample demo offline/)
   })
   it('MOCK_AI=1 → grey "offline AI" note; a real key → nothing', () => {
     expect(serverNotice({ ok: true, mock_ai: true, llm_key: false })).toEqual({ tone: 'info', text: MOCK_AI_HINT })

@@ -3,7 +3,11 @@
 The email is split into numbered sentences, the LLM extracts atomic changes, then code
 checks every change: `email_quote` must be a verbatim substring of the email (else it is
 repaired to the numbered sentence, or the change is dropped), and numbers in old/new
-values must appear in the email (else they become null). MOCK_AI=1 → `mocks.mock_changes`.
+values must appear in the email (else they become null). An ingredient value loses
+"only" / "just" (BUG-23), and a pack has one net weight / servings / barcode: if the email
+gives two, only the first is kept and the conflict check asks (BUG-24, prompt rule). Text
+"removed" because it is being replaced is a replace (new copy may be unknown → null; BUG-25).
+MOCK_AI=1 → `mocks.mock_changes`.
 
 Example:
     >>> [c.element_type for c in extract_changes(open("samples/email.txt").read())]
@@ -12,6 +16,7 @@ Example:
 from __future__ import annotations
 
 import logging
+import re
 
 from rapidfuzz import fuzz
 
@@ -24,6 +29,9 @@ from .llm_models import RawChange
 from .textutil import split_sentences, unknown_numbers
 
 log = logging.getLogger(__name__)
+SINGLE_VALUE = {"net_weight", "servings", "barcode"}       # one per pack: a 2nd value is a conflict, not a change
+_ONLY = re.compile(r"^\s*(?:only|just)\s+|\s+only\s*[.!]?\s*$", re.I)
+_REPLACED = re.compile(r"\breplac(?:e|es|ed|ing)\b|\bnew (?:line|copy|text|tagline|wording)\b", re.I)
 
 
 def _verbatim(quote: str, email: str, sentences: list[str], line: int) -> str | None:
@@ -69,10 +77,19 @@ def clean_changes(raws: list[RawChange], email_text: str) -> list[ChangeRequest]
             if data[field] and unknown_numbers(data[field], [email_text]):
                 log.warning("%s %r has numbers not in the email → null", field, data[field])
                 data[field] = None
+        sentence = sentences[data["email_line"] - 1] if 1 <= data["email_line"] <= len(sentences) else quote
+        if data["action"] == "remove" and _REPLACED.search(f"{quote} {sentence}"):
+            data["action"] = "replace"
+        if data["element_type"] == "ingredients" and data["new_value"]:
+            data["new_value"] = _ONLY.sub("", data["new_value"]).strip() or data["new_value"]
         if not (data["target_hint"] or "").strip():
             data["target_hint"] = data["old_value"] or data["element_type"].replace("_", " ")
         key = (data["element_type"], data["action"], normalize(data["target_hint"]), normalize(data["new_value"] or ""))
         if key in seen:
+            continue
+        if data["element_type"] in SINGLE_VALUE and any(c.element_type == data["element_type"] for c in out):
+            log.warning("2nd %s change %r dropped: the email contradicts itself (conflict question asks)",
+                        data["element_type"], data["new_value"])
             continue
         seen.add(key)
         out.append(ChangeRequest(id=f"C{len(out) + 1}", **data))

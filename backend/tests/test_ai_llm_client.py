@@ -36,6 +36,70 @@ def fake(monkeypatch, tmp_path):
     return install
 
 
+# ---------- busy / rate-limited provider (BUG-20, found with Gemini in P8) ----------
+class ProviderError(Exception):
+    """Shaped like google.genai / anthropic API errors: an HTTP code on `.code` or `.status_code`."""
+    def __init__(self, code, text, attr="code"):
+        super().__init__(f"{code} {text}")
+        setattr(self, attr, code)
+
+
+@pytest.fixture()
+def flaky(monkeypatch, tmp_path):
+    """Real (non-mock) mode; the provider SDK call raises the given errors first, then answers."""
+    monkeypatch.setenv("MOCK_AI", "0")
+    monkeypatch.setenv("DATA_DIR", str(tmp_path / "data"))
+    monkeypatch.setenv("LLM_PROVIDER", "gemini")
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+    monkeypatch.setenv("GEMINI_MODEL", "test-model")
+    sleeps = []
+    monkeypatch.setattr(llm_client, "_sleep", sleeps.append)
+
+    def install(*outcomes):
+        queue, calls = list(outcomes), []
+
+        def _fake(s, system, user, images, temperature):
+            calls.append(user)
+            out = queue.pop(0)
+            if isinstance(out, BaseException):
+                raise out
+            return out, {}
+        monkeypatch.setattr(llm_client, "_call_gemini", _fake)
+        return calls, sleeps
+    return install
+
+
+def test_busy_provider_is_retried_with_growing_waits(flaky):
+    calls, sleeps = flaky(ProviderError(503, "UNAVAILABLE. high demand"),
+                          ProviderError(429, "RESOURCE_EXHAUSTED", attr="status_code"),
+                          '{"name": "oats", "qty": 2}')
+    assert call_json("sys", "user", Item) == Item(name="oats", qty=2)
+    assert len(calls) == 3 and len(sleeps) == 2 and 0 < sleeps[0] < sleeps[1]
+
+
+def test_network_errors_are_retried(flaky):
+    calls, sleeps = flaky(ConnectionError("Connection reset by peer"), TimeoutError("read timed out"),
+                          '{"name": "oats", "qty": 2}')
+    assert call_json("sys", "user", Item).qty == 2 and len(calls) == 3
+
+
+def test_busy_provider_gives_up_after_three_retries(flaky):
+    calls, sleeps = flaky(*[ProviderError(503, "UNAVAILABLE")] * 5)
+    with pytest.raises(LLMUnavailable, match="503"):
+        call_json("sys", "user", Item)
+    assert len(calls) == 4 and len(sleeps) == 3
+    assert sum(sleeps) <= 20          # one call never waits more than 20 s in total
+
+
+def test_permanent_provider_errors_are_not_retried(flaky):
+    for err in (ProviderError(404, "NOT_FOUND: model is no longer available"), ProviderError(400, "INVALID_ARGUMENT"),
+                ProviderError(401, "API key not valid", attr="status_code")):
+        calls, sleeps = flaky(err)
+        with pytest.raises(LLMUnavailable):
+            call_json("sys", f"user {err}", Item)
+        assert len(calls) == 1 and sleeps == []
+
+
 # ---------- extract_json ----------
 def test_extract_json_plain_fenced_and_wrapped():
     assert extract_json('{"a": 1}') == {"a": 1}

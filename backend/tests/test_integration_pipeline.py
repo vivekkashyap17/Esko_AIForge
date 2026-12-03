@@ -134,6 +134,24 @@ def test_merge_rule_value_fills_unknown_and_renumbers():
     assert out[0].new_value == "600g" and not out[0].needs_input and out[0].source_ref.startswith("Rule")
 
 
+def test_merge_same_change_same_box_even_if_the_type_labels_differ():
+    """BUG-21: with a real LLM the email extractor called the line 'marketing_copy' and the artwork labeller
+    'tagline', so the email row and the copy-rule row for the same box were both kept (duplicate row)."""
+    email = _row("R4", etype="tagline", change="C4", cur="Start tapping", new="Berry good mornings")
+    rule = _row("R7", etype="marketing_copy", src="inferred", change="C4", ref="Rule from C4 (text replace)",
+                cur="Start tapping", new="Berry good mornings", evidence=[Evidence(kind="rule", text="fit")])
+    out = merge_rows([email], [rule])
+    assert len(out) == 1 and out[0].element_type == "tagline" and out[0].source_type == "email"
+    assert {e.kind for e in out[0].evidence} == {"rule"} | {e.kind for e in email.evidence}
+
+
+def test_merge_keeps_rows_of_one_change_in_different_places_or_from_other_changes():
+    weight = _row("R1", change="C1")
+    servings = _row("R2", etype="servings", src="inferred", ref="Rule from C1", change="C1", box=(0, 50, 10, 60))
+    claim = _row("R3", etype="claim", src="inferred", ref="Inferred from C3", change="C3")   # same box, other change
+    assert len(merge_rows([weight], [servings, claim])) == 3
+
+
 def test_merge_without_bboxes_uses_text_and_handles_empty():
     a, b = _row("R1", src="inferred", box=None), _row("R2", src="inferred", box=None, cur="480 G")
     assert len(merge_rows([a, b])) == 1

@@ -3,8 +3,10 @@
 //   status "done"            → load the saved brief and go to Review
 //   status mid-run           → analysis already running (page refresh / 2nd tab): just poll
 //   status "parsing", 0 %    → fresh job: start POST /analyze
+// `?again=1` (Review's "Run the analysis again", BUG-19) always starts a new run; the flag is then removed
+// from the URL so a page refresh does not start yet another run.
 import { useEffect, useRef, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { CircleAlert, RefreshCw } from 'lucide-react'
 import StepProgress from '../components/StepProgress'
 import { api } from '../api'
@@ -46,14 +48,19 @@ function runAnalysis(jobId, attempt) {
 export default function AnalyzingPage() {
   const { jobId } = useParams()
   const navigate = useNavigate()
+  const [search, setSearch] = useSearchParams()
   const { setAnalyzed } = useBrief()
   const [status, setStatus] = useState({ step: 'parsing', progress: 0, message: 'Starting' })
   const [facts, setFacts] = useState(null)
   const [error, setError] = useState(null)
-  const [attempt, setAttempt] = useState(0)
+  const [attempt, setAttempt] = useState(() => (search.get('again') ? 1 : 0))
   const [elapsed, setElapsed] = useState(0)
   const [resumed, setResumed] = useState(false)
   const lastStep = useRef('parsing')
+
+  useEffect(() => {
+    if (search.has('again')) setSearch({}, { replace: true })
+  }, [search, setSearch])
 
   useEffect(() => {
     let alive = true

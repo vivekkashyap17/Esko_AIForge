@@ -1,7 +1,27 @@
 # RevBrief AI — QA report (P7, re-tested in P8)
 
 Tester: **Vivek** · P7: **Dec 3 2026, 15:40 IST**, commit `08654ff` · P8 re-test: **Dec 4 2026**, commit `3cf6fe3` + Vivek's P8 frontend fixes
-Bugs: see [`qa/BUGS.md`](BUGS.md). After P8: 11 CLOSED, **5 OPEN, all P2-minor**, no P0/P1 open. Screenshots: `qa/img/` (P8 state).
+Bugs: see [`qa/BUGS.md`](BUGS.md). After P8: 20 CLOSED, **6 OPEN, all P2-minor**, no P0/P1 open. Screenshots: `qa/img/` (P8 state).
+
+## P8 real-AI run (Dec 4) — summary
+
+First run of the project with a live model: Gemini `gemini-3.5-flash-lite` (`LLM_PROVIDER=gemini`, `MOCK_AI=0`). It found
+BUG-19 … BUG-26 (2 × P1: no retry when Gemini is busy, duplicate tagline row). All fixed test-first and re-tested (details
+and the model choice in `qa/BUGS.md`).
+
+| Check (real AI) | Result |
+|---|---|
+| eval `--demo --min-recall 0.8`, no cache | exit 0: recall **100 % (7/7)**, value accuracy 100 %, 0 false, **0 duplicate**, 5/5 requested changes |
+| `pytest -m llm` | **5 passed** (3/5 before the fixes) |
+| A1: Upload → Review in Chrome | **32 s** cold (52 s with 3 retried 503s), **2.5 s** with the warm cache; steps tick visibly |
+| D2 conflict / D3 missing info / D4 irrelevant | PASS: 1 weight row + "500 g, 600 g. Which is correct?" / tagline needs input + question / "No changes found" |
+| D8: 3 uncached runs | the required rows are identical; the low-confidence vegan-claim rows vary (2 or 3). The warm cache repeats exactly |
+| `qa_api_checks.py` / `smoke --live` / `qa:ui` | 33 PASS + the 5 known open bugs / **70** / **17**, 0 console errors |
+| Offline again (`MOCK_AI=1`) | pytest **294 passed**; eval 100 %; vitest **158**; build OK; smoke 68 |
+
+**Verdict:** ready to record in real-AI mode. Warm the cache first (run the demo once, check the brief, then record);
+Gemini Flash-Lite is the model to use today. Rahul still decides on the 6 open P2s and OKs the post-freeze fixes;
+Suchismita and Rahul should review the changes made in their files.
 
 ## P8 re-test (Dec 4) — summary
 
@@ -11,7 +31,8 @@ Bugs: see [`qa/BUGS.md`](BUGS.md). After P8: 11 CLOSED, **5 OPEN, all P2-minor**
 | `cd backend && pytest -q` | **284 passed**, 5 skipped (`-m llm`) |
 | eval `--demo --mock --min-recall 0.8` | exit 0: recall **100 % (7/7)**, value accuracy 100 %, 0 false rows, KQ1–KQ9 |
 | `qa_api_checks.py` | **33 / 33** P7 checks PASS; the 5 new P8 checks (P8a–P8e) fail = open BUG-11, 12, 13, 14, 16 |
-| `npm run test` / `npm run build` | **147 passed** (134 → 147: BUG-09, BUG-10, BUG-15 tests) / OK |
+| `npm run test` / `npm run build` | **148 passed** (134 → 148: BUG-09, BUG-10, BUG-15, BUG-17 tests) / OK |
+| Run check (`npm run dev`, `./run.sh`, your `backend/.venv`) | **BUG-17 (P0) found and fixed**: Vite quit because Docker holds 5173; it now uses 5174. Everything above re-run with your venv: same results |
 | `npm run smoke` / `smoke -- --live` | 68 / 70 checks, 0 console errors |
 | `npm run qa:ui` | **17 checks**, 0 console errors (UI re-tests of BUG-01, 02, 04, 05, 08, 09, 10) |
 | Section A again (A1–A11) | **all PASS** (API checks + qa:ui A1/A8 + smoke); details in `progress/P8_vivek.md` |
@@ -19,9 +40,8 @@ Bugs: see [`qa/BUGS.md`](BUGS.md). After P8: 11 CLOSED, **5 OPEN, all P2-minor**
 
 **P8 verdict:** no P0/P1 bug is open, and the demo path gives correct data in any answer order. Two things are still needed
 before recording:
-- Rahul decides on the 5 open P2s (fix with his OK or WONTFIX), plus my 3 P2 fixes (freeze rule).
-- The real-model checks are still not run. The backend's provider is Anthropic and there is no Anthropic key; a
-  `GEMINI_API_KEY` is in my shell but was not used without approval.
+- Rahul decides on the 6 open P2s (fix with his OK or WONTFIX), plus my fixes (P2 BUG-09/10/15, P0 BUG-17; freeze rule).
+- ~~The real-model checks are still not run.~~ Done the same day with Gemini: see "P8 real-AI run" above.
 
 The P7 report below is kept as it was written on Dec 3.
 

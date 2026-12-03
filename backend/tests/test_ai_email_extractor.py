@@ -80,6 +80,47 @@ def test_clean_nulls_invented_numbers_and_dedupes():
     assert len(out) == 1 and out[0].new_value is None and out[0].old_value == "300 g"
 
 
+def test_clean_drops_only_and_just_from_ingredient_values():
+    """BUG-23: Gemini gave 'Sunflower Oil Only' for "the oil is now sunflower oil only"."""
+    email = "The oil is now sunflower oil only. Use just rapeseed oil in the bars."
+    raws = [RawChange(element_type="ingredients", action="replace", target_hint="oil", new_value=v,
+                      email_quote=q, email_line=i) for i, (v, q) in
+            enumerate([("Sunflower Oil Only", "The oil is now sunflower oil only."),
+                       ("just rapeseed oil", "Use just rapeseed oil in the bars.")], 1)]
+    assert [c.new_value for c in clean_changes(raws, email)] == ["Sunflower Oil", "rapeseed oil"]
+    tag = RawChange(element_type="tagline", action="replace", target_hint="x", new_value="Only the best",
+                    email_quote="The oil is now sunflower oil only.", email_line=1)
+    assert clean_changes([tag], email)[0].new_value == "Only the best"        # copy is never trimmed
+
+
+def test_clean_keeps_the_first_of_two_contradicting_weights():
+    """BUG-24: for conflict.txt (500 g, then '600 g pack') Gemini returned 2 net_weight changes → 2 weight rows
+    and duplicate / wrong questions. The prompt says: extract the first statement; the conflict check asks."""
+    email = "We move it from 480 g to 500 g. The new 600 g pack goes to print."
+    raws = [RawChange(element_type="net_weight", action="replace", target_hint="480 g", old_value="480 g",
+                      new_value="500 g", email_quote="We move it from 480 g to 500 g.", email_line=1),
+            RawChange(element_type="net_weight", action="update", target_hint="480 g", new_value="600 g",
+                      email_quote="The new 600 g pack goes to print.", email_line=2)]
+    out = clean_changes(raws, email)
+    assert [(c.id, c.new_value) for c in out] == [("C1", "500 g")]
+
+
+def test_clean_text_that_is_being_replaced_is_not_a_plain_removal():
+    """BUG-25: "remove the line X as marketing is replacing it with a new line, which they will share later" →
+    Gemini said action 'remove', so the brief told the designer to delete the line ([REMOVE], 95 %, no question).
+    It is a replace whose new copy is not known yet (prompt rule): new_value null → needs input + question."""
+    email = 'Please remove the line "Fun for all!" as marketing is replacing it with a new line, which they will share later.'
+    raw = RawChange(element_type="tagline", action="remove", target_hint="Fun for all!", old_value="Fun for all!",
+                    email_quote=email, email_line=1)
+    [c] = clean_changes([raw], email)
+    assert (c.action, c.new_value) == ("replace", None)
+    short = raw.model_copy(update={"email_quote": 'Please remove the line "Fun for all!"'})   # quote stops early
+    assert clean_changes([short], email)[0].action == "replace"                    # the whole sentence counts
+    plain = "Please remove the line \"Fun for all!\" from the back."
+    [d] = clean_changes([raw.model_copy(update={"email_quote": plain})], plain)
+    assert d.action == "remove"                                                 # a real removal stays one
+
+
 def test_llm_path_uses_code_checks(monkeypatch, tmp_path):
     monkeypatch.setenv("MOCK_AI", "0")
     monkeypatch.setenv("ANTHROPIC_API_KEY", "k")

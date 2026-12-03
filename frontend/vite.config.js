@@ -7,7 +7,9 @@ const backend = { '/api': { target: 'http://localhost:8000', changeOrigin: true 
 
 export default defineConfig({
   plugins: [react()],
-  server: { port: 5173, strictPort: true, proxy: backend },
+  // 5173 is Vite's default, so another app (e.g. a Docker container) often holds it. Don't quit then:
+  // Vite moves to the next free port (5174, …) and prints the real URL. The /api proxy works on any port.
+  server: { port: 5173, strictPort: false, proxy: backend },
   preview: { port: 4173, proxy: backend },
   test: {
     environment: 'jsdom',

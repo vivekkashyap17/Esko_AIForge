@@ -5,13 +5,26 @@ data shapes follow `ARCHITECTURE.md` §4, API calls follow §5. Needs Node 20.19
 
 ```bash
 npm install
-npm run dev          # http://localhost:5173, real API (/api proxied to the backend on :8000)
+npm run dev          # http://localhost:5173 (or the next free port, see below), real API (/api proxied to the backend on :8000)
 npm run dev:mock     # same UI on src/mocks/*.json, no backend needed (VITE_USE_MOCKS=1 via .env.mock)
 npm run test         # vitest (jsdom)
 npm run build        # production build → dist/
 npm run smoke        # headless-Chrome walk through every page in mock mode; fails on any console error
 npm run smoke -- --live   # same full flow against the real backend on :8000 (CHROME_PATH=… if Chrome isn't found)
+npm run qa:ui -- --out /tmp/qa-img --revised /tmp/qa-out/revised_artwork.pdf   # P7/P8 QA walk (see qa/QA_REPORT.md)
 ```
+
+**Port:** the dev server prefers 5173. If another app already uses it (e.g. a Docker container), Vite moves to
+5174, 5175, … and prints the real address on the `➜  Local:` line. Open that one: `localhost:5173` would show the
+other app. The backend must run on :8000 (the `/api` proxy target).
+
+**Empty brief with a red "Understanding the email didn't run: no AI key …" block** = the backend has `MOCK_AI=0` and no
+key for `LLM_PROVIDER`. Set `MOCK_AI=1` in the root `.env` (offline, saved AI answers), or add a key, and restart the backend.
+
+**Real AI with Gemini** (root `.env`): `LLM_PROVIDER=gemini`, `GEMINI_API_KEY=…`, `GEMINI_MODEL=gemini-3.5-flash-lite`,
+`MOCK_AI=0`. A failed AI step (e.g. Gemini busy, HTTP 503) shows in red in plain words, with the raw error under
+"Technical details" and a **Run the analysis again** button (`/jobs/<id>/analyzing?again=1`; successful AI answers are
+cached, so only the failed part is asked again). The backend itself retries a busy provider 3 times first.
 
 Real API notes (P6b):
 - Answers go to `POST /answers` as the **exact option text** or the **typed text**, never both glued together

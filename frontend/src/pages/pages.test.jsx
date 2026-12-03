@@ -144,8 +144,68 @@ describe('P6b: real-API behaviour', () => {
     })
     renderAt(`/jobs/${id}/review`)
     const failed = await screen.findByRole('alert', { name: 'Failed analysis steps' })
-    expect(failed).toHaveTextContent('reading_email failed: LLMUnavailable: no API key')
+    expect(failed).toHaveTextContent("Understanding the email didn't run: no AI key is set on the server")
+    expect(within(failed).queryByRole('button')).toBeNull() // a setup problem: running again would not help
     expect(screen.getByRole('status', { name: 'Warnings' })).toHaveTextContent('Not print-ready: barcode pending')
     expect(screen.getByRole('status', { name: 'Warnings' })).not.toHaveTextContent('failed:')
+  })
+})
+
+describe('BUG-19: AI step failed (e.g. Gemini busy) → plain message + run the analysis again', () => {
+  const BUSY = "inferring failed: LLMUnavailable: gemini call failed: 503 UNAVAILABLE. {'error': {'code': 503}}"
+  const withFailure = async (id) => {
+    const real = mockApi.getBrief.bind(mockApi)
+    vi.spyOn(mockApi, 'getBrief').mockImplementation(async (j) => {
+      const b = await real(j)
+      return j === id ? { ...b, warnings: [BUSY, ...b.warnings] } : b
+    })
+  }
+
+  it('Review shows the plain message, keeps the raw error under "Technical details", and offers a re-run', async () => {
+    const id = await analyzedJob()
+    await withFailure(id)
+    renderAt(`/jobs/${id}/review`)
+    const failed = await screen.findByRole('alert', { name: 'Failed analysis steps' })
+    expect(failed).toHaveTextContent("Finding hidden impacts didn't run: the AI service (gemini) was busy (HTTP 503).")
+    const details = within(failed).getByText('Technical details').closest('details')
+    expect(details).not.toHaveAttribute('open')
+    expect(details).toHaveTextContent('503 UNAVAILABLE')
+    expect(within(failed).getByRole('button', { name: /^Run the analysis again/ })).toBeEnabled()
+  })
+
+  it('"Run the analysis again" re-runs this job (it does not just reload the old brief) and returns to Review', async () => {
+    const id = await analyzedJob()
+    await withFailure(id)
+    renderAt(`/jobs/${id}/review`)
+    const failed = await screen.findByRole('alert', { name: 'Failed analysis steps' })
+    const analyze = vi.spyOn(mockApi, 'analyze')
+    await userEvent.click(within(failed).getByRole('button', { name: /^Run the analysis again/ }))
+    expect(await screen.findByRole('heading', { name: 'Brief ready' })).toBeInTheDocument()
+    expect(analyze).toHaveBeenCalledTimes(1)
+    expect(analyze).toHaveBeenCalledWith(id)
+    expect(await screen.findByRole('table', { name: 'Revision brief' }, { timeout: 4000 })).toBeInTheDocument()
+  })
+
+  it('the button says how many decisions a re-run clears (none → no warning)', async () => {
+    const id = await analyzedJob()
+    const { rows } = await mockApi.getBrief(id)
+    for (const r of rows) await mockApi.patchRow(id, r.id, { status: 'pending' })
+    await mockApi.patchRow(id, 'R2', { status: 'accepted' })
+    await withFailure(id)
+    renderAt(`/jobs/${id}/review`)
+    const failed = await screen.findByRole('alert', { name: 'Failed analysis steps' })
+    expect(within(failed).getByRole('button', { name: 'Run the analysis again (clears your 1 decision)' })).toBeEnabled()
+    await userEvent.click(within(document.querySelector('tbody[data-row-id="R2"]')).getByRole('button', { name: 'Undo accept' }))
+    expect(await within(failed).findByRole('button', { name: 'Run the analysis again' })).toBeEnabled()
+  })
+
+  it('a finalized brief offers no re-run', async () => {
+    const id = await analyzedJob()
+    await withFailure(id)
+    const real = mockApi.getBrief.getMockImplementation()
+    vi.spyOn(mockApi, 'getBrief').mockImplementation(async (j) => ({ ...(await real(j)), finalized: true }))
+    renderAt(`/jobs/${id}/review`)
+    const failed = await screen.findByRole('alert', { name: 'Failed analysis steps' })
+    expect(within(failed).queryByRole('button')).toBeNull()
   })
 })

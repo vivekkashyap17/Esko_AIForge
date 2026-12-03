@@ -4,5 +4,5 @@ import { cleanup } from '@testing-library/react'
 
 afterEach(() => {
   cleanup()
-  sessionStorage.clear()
+  globalThis.sessionStorage?.clear() // absent in `@vitest-environment node` files (devServerPort.test.js)
 })

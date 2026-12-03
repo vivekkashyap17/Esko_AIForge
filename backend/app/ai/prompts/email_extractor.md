@@ -16,8 +16,9 @@ A JSON list. Each item:
 
 # Rules
 - If unknown, return null. Never invent numbers, values or wording.
-- One change per element: "the oil is now sunflower oil only, and we are replacing the honey with date syrup" = 2 changes (both element_type ingredients).
-- "Remove line X, it is replaced with new copy Y" = ONE change: action replace, old_value X, new_value Y. If the new copy is not given yet, new_value null.
+- One change per element: "the oil is now sunflower oil only, and we are replacing the honey with date syrup" = 2 changes (both element_type ingredients, action replace).
+- An ingredient `new_value` is the ingredient name as it would be printed: "sunflower oil only" → "sunflower oil" (no "only", "just", "now").
+- "Remove line X, it is replaced with new copy Y" = ONE change: element_type tagline (a single slogan line), action replace, old_value X, new_value Y. If the new copy is not given yet, new_value null. Use marketing_copy only for longer paragraphs.
 - "Leave the barcode empty" = action leave_empty, new_value null.
 - If the email contradicts itself (two different values for the same thing), extract the first statement as the change; do not merge or pick.
 - Greetings, meetings, timing and context are not changes. An email with no packaging change returns [].

@@ -54,7 +54,11 @@ def infer_impacts(changes: list[ChangeRequest], artwork: ArtworkModel,
     cands = [e for e in elements if e.id not in covered and e.element_type not in SKIP_TYPES]
     if not cands:
         return []
-    items = mocks.mock_impacts(changes, cands) if get_settings().mock_ai else _ask_llm(changes, cands, covered)
+    # Deterministic checks (claims that mention a removed ingredient, 'no added sugar' + a syrup) run in both
+    # modes; a live LLM only adds to them (BUG-22: Flash-Lite missed the 'NO ADDED SUGAR' claim every time).
+    items = mocks.mock_impacts(changes, cands)
+    if not get_settings().mock_ai:
+        items += _ask_llm(changes, cands, covered)
     by_el = {e.id: e for e in cands}
     by_ch = {c.id: c for c in changes}
     page = artwork.pages[0] if artwork.pages else None

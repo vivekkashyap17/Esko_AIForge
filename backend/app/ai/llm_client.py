@@ -7,6 +7,8 @@ JSON-only answers validated with Pydantic, re-ask on invalid output, disk cache,
   schema. Set `LLM_NO_CACHE=1` to bypass it (stability tests).
 - `MOCK_AI=1` → never calls a provider: raises `LLMUnavailable`. Every ai/* function then
   uses its fixture from `ai/mocks.py`.
+- A busy / rate-limited provider (HTTP 408/429/5xx, network errors) is retried 3 times, waiting
+  2 s, 5 s, 10 s (BUG-20: Gemini answered 503 to ~1 call in 4). Other errors (404 model, bad key) fail at once.
 
 Example:
     >>> from app.ai.llm_client import call_json, load_prompt
@@ -33,6 +35,11 @@ log = logging.getLogger(__name__)
 PROMPTS_DIR = Path(__file__).resolve().parent / "prompts"
 MAX_IMAGE_SIDE = 1568            # long side in px sent to the vision model
 MAX_TOKENS = 16000
+RETRY_WAITS = (2.0, 5.0, 10.0)   # seconds before retry 1, 2, 3 of a busy provider
+_TRANSIENT_CODES = {408, 429, 500, 502, 503, 504, 529}
+_TRANSIENT_TEXT = re.compile(r"\b(408|429|500|502|503|504|529)\b|UNAVAILABLE|RESOURCE_EXHAUSTED|overloaded|"
+                             r"high demand|rate.?limit|timed? ?out|timeout|connect|temporar", re.I)
+_sleep = time.sleep              # tests replace it
 
 
 class LLMError(RuntimeError):
@@ -140,8 +147,16 @@ def _call_gemini(s, system: str, user: str, images: list[str], temperature: floa
     return resp.text or "", usage
 
 
+def _transient(exc: BaseException) -> bool:
+    """True for errors worth retrying: busy / rate-limited provider, server error, network trouble."""
+    code = getattr(exc, "status_code", None) or getattr(exc, "code", None)
+    if isinstance(code, int):
+        return code in _TRANSIENT_CODES
+    return isinstance(exc, (TimeoutError, ConnectionError)) or bool(_TRANSIENT_TEXT.search(f"{type(exc).__name__}: {exc}"))
+
+
 def _call_provider(system: str, user: str, images: list[str], temperature: float) -> str:
-    """One raw provider call → reply text. Tests monkeypatch this function."""
+    """One raw provider call → reply text (busy provider retried, see RETRY_WAITS). Tests monkeypatch this."""
     s = get_settings()
     if s.mock_ai:
         raise LLMUnavailable("MOCK_AI=1: real LLM calls are disabled")
@@ -149,12 +164,19 @@ def _call_provider(system: str, user: str, images: list[str], temperature: float
         raise LLMUnavailable(f"no API key for LLM_PROVIDER={s.llm_provider}")
     call = _call_gemini if s.llm_provider == "gemini" else _call_anthropic
     t0 = time.perf_counter()
-    try:
-        text, usage = call(s, system, user, images, temperature)
-    except LLMError:
-        raise
-    except Exception as exc:
-        raise LLMUnavailable(f"{s.llm_provider} call failed: {exc}") from exc
+    for attempt in range(len(RETRY_WAITS) + 1):
+        try:
+            text, usage = call(s, system, user, images, temperature)
+            break
+        except LLMError:
+            raise
+        except Exception as exc:
+            if attempt < len(RETRY_WAITS) and _transient(exc):
+                log.warning("LLM %s busy (%s); retry %d/%d in %.0fs", s.llm_provider, str(exc)[:120],
+                            attempt + 1, len(RETRY_WAITS), RETRY_WAITS[attempt])
+                _sleep(RETRY_WAITS[attempt])
+                continue
+            raise LLMUnavailable(f"{s.llm_provider} call failed: {exc}") from exc
     log.info("LLM %s: %.1fs, tokens in=%s out=%s", s.llm_provider, time.perf_counter() - t0,
              usage.get("in"), usage.get("out"))
     return text
