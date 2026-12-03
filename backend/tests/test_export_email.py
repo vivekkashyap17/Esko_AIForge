@@ -63,3 +63,30 @@ def test_empty_brief():
     from app.schemas import Brief
     text = render_agency_email(Brief(job_id="x"))
     assert "No changes are requested" in text and "(0 changes)" in text
+
+
+def test_decisions_block_lists_note_only_answers():
+    """BUG-06: carton/ingredient-order answers are notes (no row value change) but must still
+    reach the agency, not just the PDF Q&A page / XLSX sheet."""
+    brief = mock_brief()
+    carton_q = next(q for q in brief.questions if "carton" in q.text.lower())
+    order_q = next(q for q in brief.questions if "order" in q.text.lower())
+    carton_q.answer = "Same carton"
+    order_q.answer = "Same position"
+    text = render_agency_email(brief)
+    assert "DECISIONS" in text
+    assert "same carton" in text.lower()
+    assert "same position" in text.lower()
+
+
+def test_decisions_block_skips_questions_already_shown_as_row_changes():
+    """A question whose answer became a row's new_value is already visible under CHANGES;
+    it must not be duplicated under DECISIONS."""
+    brief = mock_brief()
+    q1 = next(q for q in brief.questions if q.id == "Q1")
+    q1.answer = "Leave as TBD placeholder"
+    r4 = next(r for r in brief.rows if r.id == "R4")
+    r4.source_type = "user_answer"
+    r4.source_ref = "Q1 answer"
+    text = render_agency_email(brief)
+    assert "DECISIONS" not in text

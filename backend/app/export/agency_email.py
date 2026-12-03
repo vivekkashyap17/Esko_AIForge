@@ -14,7 +14,7 @@ from __future__ import annotations
 
 import textwrap
 
-from ..schemas import Brief, BriefRow
+from ..schemas import Brief, BriefRow, Question
 from .common import active_rows, current_value_text, needs_input, pin_label, product_title
 
 WIDTH = 92
@@ -52,6 +52,15 @@ def _row_block(n: str, r: BriefRow) -> list[str]:
     return lines
 
 
+def _decisions(brief: Brief) -> list[Question]:
+    """Answered questions whose answer is only a note (BUG-06), e.g. "Same carton" or
+    "Same position": no row's new_value came from them, so they would otherwise only live
+    on the PDF Q&A page / XLSX sheet. Skip a question whose answer already became a row's
+    new_value – that is already visible under CHANGES above."""
+    filled_by = {r.source_ref for r in brief.rows if r.source_type == "user_answer" and r.source_ref}
+    return [q for q in brief.questions if q.answer and f"{q.id} answer" not in filled_by]
+
+
 def render_agency_email(brief: Brief) -> str:
     """Plain text: subject line, greeting, numbered changes, open points, do-not-change, sign-off."""
     rows = active_rows(brief)
@@ -73,6 +82,11 @@ def render_agency_email(brief: Brief) -> str:
     if tbc:
         out += ["STILL TO BE CONFIRMED (please leave space, do not guess)", "-" * 55]
         out += [f"- [{r.id}] {r.element}" for r in tbc] + [""]
+    decisions = _decisions(brief)
+    if decisions:
+        out += ["DECISIONS (for your reference, these do not change the measurements above)", "-" * 65]
+        for q in decisions:
+            out += textwrap.wrap(f"- {q.text} -> {q.answer}", WIDTH) + [""]
     open_qs = [q for q in brief.questions if q.answer is None and q.blocking]
     if open_qs:
         out += ["OPEN QUESTIONS ON OUR SIDE (we will come back to you)", "-" * 53]
