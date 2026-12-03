@@ -228,3 +228,6 @@ node_modules/
 frontend/dist/
 .vite/
 backend/.venv-win/
+
+# Submission package (PDFs, write-up, zips): kept local, not pushed
+submission/
