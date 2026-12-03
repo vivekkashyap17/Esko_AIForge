@@ -1,7 +1,7 @@
 """P7 QA: API-level checks for TEST.md §6 against a RUNNING backend (owner: Vivek).
 
 Covers the checklist lines that can be checked from data: A2–A11, B5/B6 data, C1–C4 file
-content, D2–D6, D8, F1. Browser lines (B1–B4, B7, E1–E3) are covered by
+content, D2–D6, D8, F1, plus the P8 re-test checks in qa_p8_checks.py (P8a–P8e). Browser lines (B1–B4, B7, E1–E3) are covered by
 `cd frontend && npm run smoke -- --live`. Files are saved to --out for opening by hand.
 
     cd backend && uvicorn app.main:app --port 8000          # MOCK_AI=1 or a real key
@@ -23,6 +23,7 @@ from pypdf import PdfReader
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from qa_lib import RESULTS, SAMPLES, Api, check, fresh_demo, q_like, row  # noqa: E402
+from qa_p8_checks import section_p8  # noqa: E402
 
 # ---------------- A: happy path ----------------
 def section_a(api: Api, email: str):
@@ -238,7 +239,8 @@ def main() -> int:
     health = (api := Api(a.base)).get("/health").json()
     print(f"backend {a.base}: {health}\n")
     email = (SAMPLES / "email.txt").read_text(encoding="utf-8")
-    for fn in (lambda: section_a(api, email), lambda: section_b(api), lambda: section_c(api, out), lambda: section_d(api), lambda: section_f(api, out)):
+    for fn in (lambda: section_a(api, email), lambda: section_b(api), lambda: section_c(api, out), lambda: section_d(api), lambda: section_f(api, out),
+               lambda: section_p8(api)):
         try:
             fn()
         except Exception as exc:  # a crash in one section must not hide the others

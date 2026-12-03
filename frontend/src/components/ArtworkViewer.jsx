@@ -2,7 +2,7 @@
 // viewBox is the page image in pixels, so a box maps with scale = image_width / page.width.
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { ImageOff, Maximize2, ZoomIn, ZoomOut } from 'lucide-react'
-import { bboxToPx, clamp, computeScale, fitFactor, unionBBox, zoomForBox } from '../utils/geometry'
+import { bboxToPx, clamp, computeScale, fitFactor, spreadPins, unionBBox, zoomForBox } from '../utils/geometry'
 import { rowNumber } from '../utils/briefUtils'
 import { PIN_COLORS } from '../utils/theme'
 
@@ -10,6 +10,7 @@ export { computeScale, bboxToPx }
 
 const PAD = 16
 const PIN_R = 11 // pin radius in screen px, whatever the zoom
+const PIN_GAP = 1.15 // centre distance between two pins, in pin diameters
 const ZOOM = { min: 0.5, max: 6, step: 1.25 }
 
 export default function ArtworkViewer({
@@ -42,23 +43,26 @@ export default function ArtworkViewer({
     return () => ro.disconnect()
   }, [])
 
+  const r = f ? PIN_R / f : 0 // pin radius in image px at the current zoom
+
+  // Pins sit on the top-left corner of their box; pins that would touch are spread apart (BUG-09).
+  // The layout uses row order only, so selecting a row never moves a pin.
   const pins = useMemo(() => {
     if (!page) return []
-    const seen = new Map()
     const out = []
     rows.forEach((row, i) => {
       ;(row.bboxes ?? []).forEach((bb, j) => {
         if (bb.page !== page.page) return
-        const px = bboxToPx(bb, page)
-        const key = `${Math.round(px.x)},${Math.round(px.y)}`
-        const stack = seen.get(key) ?? 0
-        seen.set(key, stack + 1)
-        out.push({ key: `${row.id}-${j}`, row, label: rowNumber(row, i), px, stack })
+        out.push({ key: `${row.id}-${j}`, row, label: rowNumber(row, i), px: bboxToPx(bb, page) })
       })
     })
-    const sel = (p) => (p.row.id === selectedRowId ? 1 : 0)
-    return out.sort((a, b) => sel(a) - sel(b)) // selected pins drawn last (on top)
-  }, [rows, page, selectedRowId])
+    const bounds = { w: page.image_width, h: page.image_height }
+    const centres = spreadPins(out.map((p) => p.px), 2 * r * PIN_GAP || 1, bounds)
+    return out.map((p, k) => ({ ...p, cx: centres[k].x, cy: centres[k].y }))
+  }, [rows, page, r])
+
+  const sel = (p) => (p.row.id === selectedRowId ? 1 : 0)
+  const drawOrder = [...pins].sort((a, b) => sel(a) - sel(b)) // selected pins drawn last (on top)
 
   const dncBoxes = useMemo(() => (showDnc && page
     ? doNotChange.filter((d) => d.bbox && d.bbox.page === page.page).map((d) => ({ d, px: bboxToPx(d.bbox, page) }))
@@ -113,7 +117,6 @@ export default function ArtworkViewer({
 
   if (!page) return <div className="flex h-full items-center justify-center text-slate-500">No artwork pages.</div>
 
-  const r = f ? PIN_R / f : 0
   const imgStatus = imgState.src === src ? imgState.state : 'loading'
   return (
     <div className="flex h-full flex-col bg-slate-100" data-testid="artwork-viewer" data-scale={computeScale(page)}>
@@ -170,11 +173,9 @@ export default function ArtworkViewer({
                     </g>
                   )
                 })}
-                {pins.map(({ key, row, label, px, stack }) => {
+                {drawOrder.map(({ key, row, label, px, cx, cy }) => {
                   const sel = row.id === selectedRowId
                   const color = PIN_COLORS[row.status] ?? PIN_COLORS.pending
-                  const cx = px.x + stack * r * 2.3
-                  const cy = px.y
                   return (
                     <g key={key} data-pin={row.id} data-selected={sel} role="button" tabIndex={0} aria-label={`${row.id}: ${row.element}`}
                       style={{ pointerEvents: 'auto', cursor: 'pointer' }} opacity={row.status === 'rejected' ? 0.6 : 1}

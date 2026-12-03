@@ -164,6 +164,21 @@ describe('BriefTable on the real P5 brief', () => {
     expect(within(rowEl('R9')).getByText('remove this text from the artwork')).toBeInTheDocument()
   })
 
+  // P8 backend (BUG-02/04 fixes): "Keep current values" / "Keep the claim" → "[NO CHANGE] keep as is".
+  // A decided "keep" is not something pending, so it must not use the amber needs-input tone.
+  it('[NO CHANGE] renders as a neutral tag and the row can be accepted', async () => {
+    const data = realRows()
+    for (const id of ['R7', 'R9']) Object.assign(data.find((r) => r.id === id), { new_value: '[NO CHANGE] keep as is', needs_input: false })
+    const h = setupReal({ rows: data })
+    const tag = rowEl('R7').querySelector('[data-value-tag="NO CHANGE"]')
+    expect(tag).not.toBeNull()
+    expect(tag.className).not.toMatch(/need-/)
+    expect(tag.className).toMatch(/slate/)
+    expect(within(rowEl('R7')).getByText('keep as is')).toBeInTheDocument()
+    await userEvent.click(within(rowEl('R9')).getByRole('button', { name: 'Accept', exact: true }))
+    expect(h.onAccept).toHaveBeenCalledWith('R9')
+  })
+
   it('evidence popover shows the email sentence and both net-weight rules for R1', async () => {
     setupReal()
     await userEvent.click(within(rowEl('R1')).getByTestId('source-button'))

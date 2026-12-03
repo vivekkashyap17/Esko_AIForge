@@ -1,9 +1,33 @@
-# RevBrief AI — QA report (P7)
+# RevBrief AI — QA report (P7, re-tested in P8)
 
-Tester: **Vivek** · Date: **Dec 3 2026, 15:40 IST** · Code: commit `08654ff` (P6b) + the P7 QA scripts (`qa/`, `frontend/scripts/qa-ui.mjs`)
-Bugs: see [`qa/BUGS.md`](BUGS.md) (9 open: 1 × P0, 4 × P1, 4 × P2). Screenshots: `qa/img/`.
+Tester: **Vivek** · P7: **Dec 3 2026, 15:40 IST**, commit `08654ff` · P8 re-test: **Dec 4 2026**, commit `3cf6fe3` + Vivek's P8 frontend fixes
+Bugs: see [`qa/BUGS.md`](BUGS.md). After P8: 11 CLOSED, **5 OPEN, all P2-minor**, no P0/P1 open. Screenshots: `qa/img/` (P8 state).
 
-## Verdict
+## P8 re-test (Dec 4) — summary
+
+| Check | Result |
+|---|---|
+| BUG-01 … BUG-09 (P7 bugs) | all **CLOSED**: each failing check is now PASS (B5a, B5b, B5d, B5e, C4b, C4c, D2b, D6b; BUG-09 in vitest + qa:ui E1) |
+| `cd backend && pytest -q` | **284 passed**, 5 skipped (`-m llm`) |
+| eval `--demo --mock --min-recall 0.8` | exit 0: recall **100 % (7/7)**, value accuracy 100 %, 0 false rows, KQ1–KQ9 |
+| `qa_api_checks.py` | **33 / 33** P7 checks PASS; the 5 new P8 checks (P8a–P8e) fail = open BUG-11, 12, 13, 14, 16 |
+| `npm run test` / `npm run build` | **147 passed** (134 → 147: BUG-09, BUG-10, BUG-15 tests) / OK |
+| `npm run smoke` / `smoke -- --live` | 68 / 70 checks, 0 console errors |
+| `npm run qa:ui` | **17 checks**, 0 console errors (UI re-tests of BUG-01, 02, 04, 05, 08, 09, 10) |
+| Section A again (A1–A11) | **all PASS** (API checks + qa:ui A1/A8 + smoke); details in `progress/P8_vivek.md` |
+| Exit criteria (A + B6 + C1–C3 + D1) | **pass**. B5, which failed in P7, now **passes** |
+
+**P8 verdict:** no P0/P1 bug is open, and the demo path gives correct data in any answer order. Two things are still needed
+before recording:
+- Rahul decides on the 5 open P2s (fix with his OK or WONTFIX), plus my 3 P2 fixes (freeze rule).
+- The real-model checks are still not run. The backend's provider is Anthropic and there is no Anthropic key; a
+  `GEMINI_API_KEY` is in my shell but was not used without approval.
+
+The P7 report below is kept as it was written on Dec 3.
+
+---
+
+## Verdict (P7, Dec 3)
 
 **TEST.md exit criteria are met** (all of section A + B6 + C1–C3 + D1 pass, with the offline backend). **The build is not yet
 ready for the demo recording**, for two reasons:

@@ -142,9 +142,11 @@ function NewValue({ row, missing, rejected, strike, question, readOnly, onOpenQu
   )
 }
 
-const TAG_TONES = { REMOVE: 'bg-bad-bg text-bad-fg', ADD: 'bg-brand/10 text-brand' }
+// Amber (need-*) stays for markers that still wait for something (EMPTY PLACEHOLDER, TBD); a decided
+// "keep as is" (P8 backend: "[NO CHANGE] keep as is") is neutral.
+const TAG_TONES = { REMOVE: 'bg-bad-bg text-bad-fg', ADD: 'bg-brand/10 text-brand', 'NO CHANGE': 'bg-slate-100 text-slate-600' }
 
-/** "[REMOVE]", "[EMPTY PLACEHOLDER] …", "[TBD – value pending]" → small tag + the rest of the text. */
+/** "[REMOVE]", "[EMPTY PLACEHOLDER] …", "[TBD – value pending]", "[NO CHANGE] keep as is" → small tag + the rest. */
 export function TaggedValue({ value }) {
   const { tag, text } = splitValueTag(value)
   if (!tag) return value

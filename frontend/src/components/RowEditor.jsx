@@ -8,7 +8,13 @@ export default function RowEditor({ row, onSave, onCancel, saving = false }) {
   useEffect(() => ref.current?.focus(), [])
 
   const canSave = value.trim().length > 0 && !saving
-  const save = () => canSave && onSave({ new_value: value.trim(), user_note: note.trim() || undefined })
+  // Send the note when there is one, and '' when an existing note was cleared (the backend only
+  // changes user_note when the field is present; `undefined` would be dropped from the JSON).
+  const save = () => {
+    if (!canSave) return
+    const n = note.trim()
+    onSave({ new_value: value.trim(), ...(n || row.user_note ? { user_note: n } : {}) })
+  }
   const onKey = (e) => {
     if (e.key === 'Escape') onCancel()
     if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) save()

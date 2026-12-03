@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import ArtworkViewer, { bboxToPx, computeScale } from './ArtworkViewer'
-import { fitFactor, unionBBox, zoomForBox } from '../utils/geometry'
+import { fitFactor, spreadPins, unionBBox, zoomForBox } from '../utils/geometry'
 import artwork from '../mocks/artwork.json'
 import brief from '../mocks/brief.json'
 import demo from '../test/fixtures/demo_brief.json'
@@ -143,5 +143,73 @@ describe('scale maths on the real sample page', () => {
     expect(document.querySelectorAll('g[data-pin]')).toHaveLength(demo.rows.length)
     expect(document.querySelector('g[data-pin="R9"] text').textContent).toBe('9')
     vi.restoreAllMocks()
+  })
+})
+
+// BUG-09: on the real demo, R6/R7 (Nutrition Facts top) and R2/R3 (ingredients) have box corners a few
+// image px apart, so at the default "Fit page" zoom pin 6 was drawn under pin 7.
+describe('pins never overlap (BUG-09)', () => {
+  const circles = () => [...document.querySelectorAll('g[data-pin] circle:not(.pin-pulse)')].map((c) => ({
+    id: c.closest('g').dataset.pin, x: Number(c.getAttribute('cx')), y: Number(c.getAttribute('cy')), r: Number(c.getAttribute('r')),
+  }))
+  const overlaps = (cs) => cs.flatMap((a, i) => cs.slice(i + 1)
+    .filter((b) => Math.hypot(a.x - b.x, a.y - b.y) < a.r + b.r).map((b) => `${a.id}/${b.id}`))
+  afterEach(() => vi.restoreAllMocks())
+
+  // Review page at 1366×768: the artwork panel is about 614 × 650 CSS px.
+  for (const [w, h] of [[614, 650], [600, 500], [1000, 800]]) {
+    it(`real demo at fit zoom in a ${w}×${h} panel: every pin visible`, () => {
+      vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(w)
+      vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(h)
+      render(<ArtworkViewer pages={demoArt.pages} rows={demo.rows} onSelectRow={vi.fn()} imageUrlFor={() => '/p.png'} />)
+      const cs = circles()
+      expect(cs).toHaveLength(demo.rows.length)
+      expect(overlaps(cs)).toEqual([])
+    })
+  }
+
+  it('selecting a row zooms in: pins stay apart and go back onto their own box corners', () => {
+    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(614)
+    vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(650)
+    const props = { pages: demoArt.pages, rows: demo.rows, onSelectRow: vi.fn(), imageUrlFor: () => '/p.png' }
+    const { rerender } = render(<ArtworkViewer {...props} />)
+    const corner = (id) => bboxToPx(demo.rows.find((r) => r.id === id).bboxes[0], demoArt.pages[0])
+    const offCorner = (id) => { const c = circles().find((x) => x.id === id); const k = corner(id); return Math.hypot(c.x - k.x, c.y - k.y) }
+    expect(offCorner('R6') + offCorner('R7')).toBeGreaterThan(1) // fit zoom: one of the pair had to move aside
+    rerender(<ArtworkViewer {...props} selectedRowId="R6" />)
+    expect(overlaps(circles())).toEqual([])
+    expect(offCorner('R6')).toBeLessThan(1e-6) // zoomed in: enough room, both back on their corners
+    expect(offCorner('R7')).toBeLessThan(1e-6)
+    const drawn = [...document.querySelectorAll('g[data-pin]')].map((g) => g.dataset.pin)
+    expect(drawn.at(-1)).toBe('R6') // selected pin drawn on top
+  })
+
+  it('two rows on the exact same spot get two separate pins (mock data)', () => {
+    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(600)
+    vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(500)
+    const bb = { page: 0, x0: 100, y0: 100, x1: 160, y1: 110 }
+    const rows = ['R1', 'R2', 'R3'].map((id) => ({ ...brief.rows[0], id, bboxes: [bb] }))
+    render(<ArtworkViewer pages={artwork.pages} rows={rows} onSelectRow={vi.fn()} imageUrlFor={() => '/p.png'} />)
+    expect(overlaps(circles())).toEqual([])
+  })
+})
+
+describe('spreadPins', () => {
+  const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y)
+  it('pins already far enough apart stay exactly on their anchors', () => {
+    const anchors = [{ x: 0, y: 0 }, { x: 100, y: 0 }, { x: 0, y: 100 }]
+    expect(spreadPins(anchors, 50)).toEqual(anchors)
+  })
+  it('close or identical anchors are pushed at least minDist apart, left of the anchor first', () => {
+    const out = spreadPins([{ x: 200, y: 200 }, { x: 200, y: 210 }, { x: 200, y: 200 }], 40)
+    expect(out[0]).toEqual({ x: 200, y: 200 })
+    expect(out[1]).toEqual({ x: 160, y: 210 })
+    for (let i = 0; i < out.length; i += 1) for (let j = i + 1; j < out.length; j += 1) expect(dist(out[i], out[j])).toBeGreaterThanOrEqual(40)
+  })
+  it('stays inside the bounds and is deterministic', () => {
+    const anchors = [{ x: 0, y: 0 }, { x: 0, y: 0 }, { x: 5, y: 0 }]
+    const a = spreadPins(anchors, 30, { w: 500, h: 500 })
+    expect(a.every((p) => p.x >= 0 && p.y >= 0)).toBe(true)
+    expect(spreadPins(anchors, 30, { w: 500, h: 500 })).toEqual(a)
   })
 })

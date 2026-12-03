@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // P7 QA, browser part not covered by smoke.mjs (TEST.md §6): A1 step ticking, A8 evidence,
-// D2–D6 through the real Upload form, F1 Verify with a revised PDF, BUG-01 on screen, E1 pins.
+// D1–D6 through the real Upload form, F1 Verify with a revised PDF, E1 pins, and the UI re-tests
+// of BUG-01/02/04/05/08/09/10 (P8).
 // Needs the backend on :8000. Screenshots go to --out (default ../qa/img).
 //   npm run qa:ui -- --revised /path/revised_artwork.pdf      (made by qa/qa_api_checks.py)
 import { chromium } from 'playwright-core'
@@ -19,7 +20,6 @@ const REVISED = opt('--revised', null)
 const PORT = 5196
 const run = createRunner()
 const { check } = run
-const bug = (id, msg) => console.log(`  ✗ ${id} reproduced: ${msg}`)
 
 async function main() {
   mkdirSync(OUT, { recursive: true })
@@ -30,7 +30,7 @@ async function main() {
   const browser = await chromium.launch({ ...(executablePath ? { executablePath } : { channel: 'chrome' }) })
   const page = await browser.newPage({ viewport: { width: 1366, height: 768 } })
   run.watch(page)
-  const { row, shot } = pageHelpers(page, OUT, { jpeg: true }) // JPEG keeps qa/img small in git
+  const { row, shot, status, waitStatus } = pageHelpers(page, OUT, { jpeg: true }) // JPEG keeps qa/img small in git
   const upload = async (emailFile, { spec = false, pdf = join(SAMPLES, 'artwork_480g.pdf') } = {}) => {
     await page.goto(`${BASE}/`)
     await page.setInputFiles('input[aria-label="Drop current artwork PDF"]', pdf)
@@ -70,25 +70,51 @@ async function main() {
     await page.keyboard.press('Escape')
 
     console.log('[E1] pins at "Fit page"')
-    const boxes = await page.$$eval('g[data-pin] circle', (els) => els.map((e) => e.getBoundingClientRect()).map((r) => [r.x, r.y, r.width]))
-    const overlaps = boxes.flatMap((a, i) => boxes.slice(i + 1).filter((b) => Math.hypot(a[0] - b[0], a[1] - b[1]) < a[2] * 0.8)).length
-    check(true, `${boxes.length} pins, ${overlaps} overlapping pair(s) at fit zoom (zoom in separates them)`)
+    await page.getByRole('button', { name: 'Fit page' }).click()
+    await page.waitForTimeout(400)
+    const boxes = await page.$$eval('g[data-pin] circle:not(.pin-pulse)', (els) => els.map((e) => e.getBoundingClientRect()).map((r) => [r.x + r.width / 2, r.y + r.height / 2, r.width]))
+    const overlaps = boxes.flatMap((a, i) => boxes.slice(i + 1).filter((b) => Math.hypot(a[0] - b[0], a[1] - b[1]) < a[2])).length
+    check(boxes.length > 0 && overlaps === 0, `${boxes.length} pins, ${overlaps} overlapping pair(s) at fit zoom (BUG-09)`)
 
-    console.log('[BUG-01] answer Q7 "About 7" then Q10 "600 g" in the drawer')
-    const servId = await page.$$eval('tbody[data-row-id]', (els) => els.find((e) => /Servings per container/.test(e.innerText))?.dataset.rowId)
-    for (const [q, opt] of [['Q7', 'About 7'], ['Q10', '600 g']]) {
+    const rowIdOf = (re) => page.$$eval('tbody[data-row-id]', (els, src) => els.find((e) => new RegExp(src).test(e.innerText))?.dataset.rowId, re.source)
+    const newValue = async (id) => (await row(id).locator('td').nth(3).innerText()).trim()
+    const answerInDrawer = async (pairs) => { // [[question id, exact option], …] in one Submit
       await page.getByRole('button', { name: 'Answer', exact: true }).click()
-      const card = page.getByRole('dialog', { name: 'Questions' }).getByRole('region', { name: `Question ${q}` })
-      await card.getByRole('radio', { name: opt, exact: true }).click()
+      for (const [q, opt] of pairs) {
+        await page.getByRole('dialog', { name: 'Questions' }).getByRole('region', { name: `Question ${q}` }).getByRole('radio', { name: opt, exact: true }).click()
+      }
       await page.getByRole('button', { name: 'Submit answers' }).click()
       await page.getByRole('dialog', { name: 'Questions' }).waitFor({ state: 'detached' })
       await page.waitForTimeout(1200)
-      console.log(`    after ${q}="${opt}": ${servId} → ${(await row(servId).locator('td').nth(3).innerText()).trim()}`)
     }
-    const serv = (await row(servId).locator('td').nth(3).innerText()).trim()
-    if (/600 g servings/.test(serv)) bug('BUG-01', `${servId} shows "${serv}"`)
+
+    console.log('[BUG-01] answer Q7 "About 7" then Q10 "600 g" in the drawer')
+    const servId = await rowIdOf(/Servings per container/)
+    for (const pair of [['Q7', 'About 7'], ['Q10', '600 g']]) {
+      await answerInDrawer([pair])
+      console.log(`    after ${pair[0]}="${pair[1]}": ${servId} → ${await newValue(servId)}`)
+    }
+    const serv = await newValue(servId)
+    check(/About 7 servings/.test(serv), `BUG-01 re-test: ${servId} keeps "${serv}" after Q10`)
     await row(servId).locator('td').nth(1).click()
     await shot('BUG-01-servings')
+
+    console.log('[P8] BUG-08 / BUG-02 / BUG-04 / BUG-10 in the UI')
+    const nwId = await rowIdOf(/Net weight/)
+    await row(nwId).getByRole('button', { name: 'Accept', exact: true }).click()
+    await waitStatus(nwId, 'accepted')
+    await answerInDrawer([['Q10', '480g'], ['Q1', 'Keep current values — R&D confirmed no change'], ['Q5', 'Keep the claim']])
+    check(await status(nwId) === 'pending' && /480g/.test(await newValue(nwId)),
+      `BUG-08 re-test: accepted ${nwId}, then Q10 → "${await newValue(nwId)}", back to ${await status(nwId)}`)
+    const keepIds = await page.$$eval('tbody[data-row-id]', (els) => els.filter((e) => e.querySelector('[data-value-tag="NO CHANGE"]')).map((e) => e.dataset.rowId))
+    const tagCls = await page.locator('[data-value-tag="NO CHANGE"]').first().getAttribute('class')
+    check(keepIds.length >= 3 && !/need-/.test(tagCls), `BUG-02/04/10 re-test: NO CHANGE tag (neutral) on ${keepIds.join(', ')}`)
+    const claimId = await rowIdOf(/NO ADDED SUGAR/)
+    check(keepIds.includes(claimId) && await row(claimId).getByRole('button', { name: 'Accept', exact: true }).isEnabled(),
+      `BUG-02 re-test: ${claimId} "Keep the claim" → NO CHANGE, Accept enabled`)
+    await row(keepIds[0]).locator('td').nth(1).click()
+    await shot('P8-no-change-rows')
+    await answerInDrawer([['Q10', '600 g']]) // back to the email weight, so F1 below verifies 600g
 
     console.log('[D2] conflict.txt')
     await upload(join(SAMPLES, 'email_variants', 'conflict.txt'))
@@ -142,7 +168,7 @@ async function main() {
     await upload(join(SAMPLES, 'email.txt'), { pdf: { name: 'broken.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.7\n broken') } })
     const msg = await page.getByRole('alert').filter({ hasText: /Could not read/ }).innerText()
     check(/Could not read the artwork PDF/.test(msg), 'broken PDF → error shown, no crash')
-    if (/\/jobs\/|\/tmp\//.test(msg)) bug('BUG-05', `message shows a server path: "${msg.trim().slice(0, 120)}…"`)
+    check(!/\/jobs\/|\/tmp\/|Error/.test(msg), `BUG-05 re-test: no server path in "${msg.trim().slice(0, 90)}"`)
     await shot('BUG-05-broken-pdf')
     run.allow400 = false
 

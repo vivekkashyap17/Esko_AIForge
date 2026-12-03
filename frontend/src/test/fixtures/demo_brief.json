@@ -375,8 +375,7 @@
    "verified_on_artwork": true,
    "needs_input": true,
    "question_ids": [
-    "Q7",
-    "Q10"
+    "Q7"
    ],
    "status": "pending",
    "user_note": null,
@@ -523,8 +522,7 @@
    "verified_on_artwork": true,
    "needs_input": true,
    "question_ids": [
-    "Q5",
-    "Q11"
+    "Q5"
    ],
    "status": "pending",
    "user_note": null,
@@ -694,8 +692,7 @@
    "allow_free_text": true,
    "blocking": true,
    "related_row_ids": [
-    "R1",
-    "R6"
+    "R1"
    ],
    "answer": null
   },
@@ -711,8 +708,7 @@
    "allow_free_text": true,
    "blocking": true,
    "related_row_ids": [
-    "R3",
-    "R9"
+    "R3"
    ],
    "answer": null
   }
