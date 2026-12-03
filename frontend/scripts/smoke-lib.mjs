@@ -8,9 +8,10 @@ const CHROME_CANDIDATES = [process.env.CHROME_PATH, '/usr/bin/google-chrome', '/
 
 export const findChrome = () => CHROME_CANDIDATES.find((p) => p && existsSync(p))
 
-/** Check counter + console capture. `allow404` silences expected 404s (unknown-job step). */
+/** Check counter + console capture. `allow404` / `allow400` silence the browser's own network
+ * log line for requests a step expects to fail (unknown job, rejected upload). */
 export function createRunner() {
-  const r = { passed: 0, consoleErrors: [], warnings: [], allow404: false }
+  const r = { passed: 0, consoleErrors: [], warnings: [], allow404: false, allow400: false }
   r.check = (cond, msg) => {
     if (!cond) throw new Error(`CHECK FAILED: ${msg}`)
     r.passed += 1
@@ -21,6 +22,7 @@ export function createRunner() {
       const text = m.text()
       if (m.type() === 'error') {
         if (r.allow404 && /status of 404/.test(text)) return
+        if (r.allow400 && /status of 400/.test(text)) return
         r.consoleErrors.push(`[console.error] ${text}`)
       } else if (m.type() === 'warning') r.warnings.push(text)
     })
@@ -39,14 +41,14 @@ export function createRunner() {
   return r
 }
 
-export function pageHelpers(page, outDir) {
+export function pageHelpers(page, outDir, { jpeg = false } = {}) {
   const row = (id) => page.locator(`tbody[data-row-id="${id}"]`)
   return {
     row,
     status: (id) => row(id).getAttribute('data-status'),
     shot: async (name) => {
       await page.waitForTimeout(350) // let transitions / slide-ins finish
-      await page.screenshot({ path: join(outDir, `${name}.png`) })
+      await page.screenshot(jpeg ? { path: join(outDir, `${name}.jpg`), type: 'jpeg', quality: 80 } : { path: join(outDir, `${name}.png`) })
     },
     waitStatus: (id, st) => page.waitForFunction(([rid, want]) => document.querySelector(`tbody[data-row-id="${rid}"]`)?.dataset.status === want, [id, st]),
     // Rows are picked from what is on screen, so the same walk works on mock data and the real pipeline.
